@@ -86,6 +86,8 @@ footer b{color:#a78bfa}
   <div class="blob blob-2"></div>
   <div class="blob blob-3"></div>
 </div>
+<audio id="bg-music" loop preload="auto" referrerpolicy="no-referrer"
+  src="https://music.163.com/song/media/outer/url?id=3454362546.mp3"></audio>
 <canvas id="bg-canvas" aria-hidden="true"></canvas>
 <nav>
   <div class="nav-inner">
@@ -258,6 +260,44 @@ execBtn.addEventListener("click", function(e){
   tick();
 })();
 
+
+/* ================= 背景音乐：打开页面自动播放（无播放器UI，纯后台播放） ================= */
+(function(){
+  const audio = document.getElementById("bg-music");
+  const SONG_ID = "3454362546";
+  const MUSIC_SOURCES = [
+    "https://music.163.com/song/media/outer/url?id=" + SONG_ID + ".mp3",
+    "https://api.injahow.cn/meting/?type=url&id=" + SONG_ID,
+    SONG_ID + ".mp3"
+  ];
+  let userStopped = false;
+  let srcIdx = 0;
+  function attempt(){
+    if (userStopped) return;
+    audio.muted = false;
+    audio.play().catch(() => {
+      audio.muted = true;
+      audio.play().catch(() => {});
+    });
+  }
+  audio.addEventListener("error", () => {
+    if (srcIdx < MUSIC_SOURCES.length - 1){
+      srcIdx++;
+      audio.src = MUSIC_SOURCES[srcIdx];
+      attempt();
+    }
+  });
+  const kick = () => {
+    if (userStopped) return;
+    if (audio.paused) attempt();
+    else if (audio.muted){ audio.muted = false; }
+    removeEventListener("pointerdown", kick);
+    removeEventListener("keydown", kick);
+  };
+  addEventListener("pointerdown", kick);
+  addEventListener("keydown", kick);
+  attempt();
+})();
 /* ================= 星空背景（沿用原站） ================= */
 (function(){
   const c = document.getElementById("bg-canvas");
