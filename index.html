@@ -93,6 +93,26 @@ footer b{color:#a78bfa}
 @media(max-width:480px){#music-info{display:none}}
 @media(prefers-reduced-motion:reduce){.blob{animation:none}.badge .pulse{animation:none}}
 @media(max-width:480px){.cd-sep{display:none}.cd-unit{width:calc(50% - .5rem)}}
+
+.modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-box{position:relative;width:min(92vw,32rem);background:rgba(12,12,16,.97);border:1px solid rgba(139,92,246,.5);border-radius:1.25rem;padding:2rem 1.75rem 1.75rem;box-shadow:0 0 60px rgba(139,92,246,.25),0 30px 60px rgba(0,0,0,.6);transform:translateY(14px) scale(.96);transition:transform .25s ease}
+.modal-overlay.open .modal-box{transform:translateY(0) scale(1)}
+.modal-title{font-size:1.15rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
+.modal-title svg{width:1.1rem;height:1.1rem;color:#a78bfa}
+.modal-desc{font-size:.75rem;color:#71717a;margin-bottom:1.25rem}
+.modal-link-box{width:100%;background:#09090b;border:1px solid #3f3f46;border-radius:.75rem;padding:.9rem 1rem;font-family:ui-monospace,monospace;font-size:.78rem;color:#c4b5fd;word-break:break-all;line-height:1.6;user-select:all;cursor:text;margin-bottom:1rem}
+.modal-link-box:focus{outline:none;border-color:#7c3aed}
+.modal-actions{display:flex;gap:.75rem}
+.modal-copy-btn{flex:1;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:#7c3aed;color:#fff;font-weight:700;font-size:.9rem;border:0;border-radius:.75rem;cursor:pointer;transition:.15s}
+.modal-copy-btn:hover{background:#8b5cf6}
+.modal-copy-btn svg{width:1rem;height:1rem}
+.modal-close-btn{height:2.75rem;padding:0 1.25rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(39,39,42,.8);color:#a1a1aa;font-weight:600;font-size:.9rem;border:1px solid #3f3f46;border-radius:.75rem;cursor:pointer;transition:.15s}
+.modal-close-btn:hover{border-color:#71717a;color:#fff}
+.modal-x{position:absolute;top:.9rem;right:.9rem;width:1.9rem;height:1.9rem;border-radius:50%;border:0;background:rgba(39,39,42,.8);color:#71717a;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.modal-x:hover{color:#fff;background:#3f3f46}
+.modal-toast{position:fixed;left:50%;bottom:3rem;transform:translateX(-50%) translateY(20px);z-index:3000;background:rgba(24,16,42,.95);border:1px solid rgba(139,92,246,.6);color:#c4b5fd;font-size:.85rem;font-weight:600;border-radius:9999px;padding:.6rem 1.5rem;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.modal-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -125,7 +145,7 @@ footer b{color:#a78bfa}
 <main>
   <span class="badge"><span class="pulse"></span>FREE & OPEN SOURCE · 即将开源</span>
   <h1>尽情期待 <span class="hl" id="hl-text">WX HUB 开源版</span></h1>
-  <p class="subtitle">本次更新，我们将打破付费墙：脚本正式 <b>公开 · 免费 · 开源</b>！<br>源代码全部公开，任何人都可以查看、学习、修改与分发<br>将于 <b>12月12日（星期六）下午 5:30</b> 准时开源发布 · 倒计时已根据你所在地当地时间自动校准</p>
+  <p class="subtitle">本次更新，我们将打破付费墙：脚本正式 <b>公开 · 免费 · 开源</b>！<br>源代码全部公开，任何人都可以查看、学习、使用❗❗禁止二改否则死全家❗❗<br>将于 <b>12月12日（星期六）下午 5:30</b> 准时开源发布 · 倒计时已根据你所在地当地时间自动校准</p>
   <div class="countdown" id="countdown">
     <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-label">天 Days</span></div>
     <span class="cd-sep">:</span>
@@ -146,12 +166,12 @@ footer b{color:#a78bfa}
   </div>
   <div class="btn-row">
     <a class="btn-primary" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=cQzlxE4RWwLqF68hA51A2WyRSBaCq0D1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>加入 QQ 群蹲首发</a>
-    <a class="btn-ghost locked" id="exec-btn" href="#" title="倒计时结束后解锁"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="exec-btn-text">执行链接 · 未解锁</span></a>
+    <a class="btn-ghost locked" id="exec-btn" href="--WX HUB脚本正式发布&#10;--目标达到国内第一开源免费脚本&#10;--二改脚本的人死全家&#10;loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/jakdjskskdkke/dswkwkekjjdjs/refs/heads/main/WXHUB_完整版_超级优化.lua&quot;))()&#10;--以上可全部复制。" title="倒计时结束后解锁" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="exec-btn-text">执行链接 · 未解锁</span></a>
   </div>
 </main>
 <footer>© 2026 <b>WX</b> HUB · 即将免费开源 · QQ 群：959952398 · 客服：1969727442</footer>
 <script>
-/* ================= 核心：联网校准倒计时 ================= */
+
 async function fetchServerTime(){
   try {
     const r = await fetch("https://worldtimeapi.org/api/timezone/Asia/Shanghai", {cache:"no-store"});
@@ -249,14 +269,31 @@ function unlockExecBtn(){
   execText.textContent = "执行链接 · 已解锁";
   execBtn.title = "执行链接已解锁";
 }
+const EXEC_LINK = `--WX HUB脚本正式发布
+--目标达到国内第一开源免费脚本
+--二改脚本的人死全家
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jakdjskskdkke/dswkwkekjjdjs/refs/heads/main/WXHUB_完整版_超级优化.lua"))()
+--以上可全部复制。`;
 execBtn.addEventListener("click", function(e){
   if (!execUnlocked){
     e.preventDefault();
     execBtn.classList.remove("shake"); void execBtn.offsetWidth; execBtn.classList.add("shake");
     execText.textContent = "还未解锁，等倒计时结束～";
     setTimeout(function(){ if(!execUnlocked) execText.textContent = "执行链接 · 未解锁"; }, 1500);
+  } else {
+    e.preventDefault();
+    openExecModal();
   }
 });
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
 
 (async () => {
   const server = await fetchServerTime();
@@ -272,7 +309,7 @@ execBtn.addEventListener("click", function(e){
 })();
 
 
-/* ================= 背景音乐：进来自动播放（新逻辑） ================= */
+
 (function(){
   const audio = document.getElementById("bg-music");
   const player = document.getElementById("music-player");
@@ -287,7 +324,7 @@ execBtn.addEventListener("click", function(e){
     SONG_ID + ".mp3"
   ];
   let srcIdx = 0;
-  // 状态：userPaused = 用户主动点了暂停；autoplayBlocked = 浏览器拦了有声自动播放，正在静音兜底
+  
   let userPaused = false;
   let autoplayBlocked = false;
   let audioReady = false;
@@ -297,7 +334,7 @@ execBtn.addEventListener("click", function(e){
     player.classList.toggle("playing", playing);
     iconPlay.style.display = playing ? "none" : "block";
     iconPause.style.display = playing ? "block" : "none";
-    // 只有"被浏览器强制静音播放"时才显示提示气泡
+    
     muteHint.classList.toggle("hidden", !(playing && audio.muted));
   }
 
@@ -317,9 +354,9 @@ execBtn.addEventListener("click", function(e){
     }).catch(() => {});
   }
 
-  // 页面一加载就尝试自动播放：
-  // 1) 先试有声 → 成功就完事
-  // 2) 被拦 → 自动转静音播放（浏览器允许），并在播放器上方提示"点击任意处开声音"
+  
+  
+  
   function attemptAutoplay(){
     playUnmuted().catch(() => {
       playMutedFallback();
@@ -334,9 +371,9 @@ execBtn.addEventListener("click", function(e){
     }
   });
 
-  // 一旦用户与页面产生任意交互（点哪都行）：
-  // - 如果正在静音兜底播放 → 立刻恢复声音
-  // - 如果之前完全没播成功 → 再试一次有声播放
+  
+  
+  
   function onUserGesture(){
     if (userPaused) return;
     if (audio.paused){
@@ -351,7 +388,7 @@ execBtn.addEventListener("click", function(e){
     if (!document.hidden && !userPaused && audio.paused) onUserGesture();
   });
 
-  // 播放器按钮：切换播放/暂停（用户主动操作）
+  
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (audio.paused){
@@ -367,7 +404,7 @@ execBtn.addEventListener("click", function(e){
   audio.addEventListener("play", refreshIcon);
   audio.addEventListener("pause", refreshIcon);
 
-  // 等音频元数据就绪后再发起自动播放（避免部分浏览器在数据未就绪时 play() 失败）
+  
   function start(){
     if (audioReady) return;
     audioReady = true;
@@ -375,10 +412,10 @@ execBtn.addEventListener("click", function(e){
   }
   if (audio.readyState >= 2) start();
   else audio.addEventListener("canplay", start, { once: true });
-  // 兜底：2 秒后无论如何都试一次，防止 canplay 一直不触发
+  
   setTimeout(start, 2000);
 
-  // 动态拉取歌名 / 歌手 / 封面
+  
   (function loadMeta(){
     const nameEl = document.getElementById("music-name");
     const singerEl = document.getElementById("music-singer");
@@ -396,7 +433,7 @@ execBtn.addEventListener("click", function(e){
   })();
 })();
 
-/* ================= 星空背景 ================= */
+
 (function(){
   const c = document.getElementById("bg-canvas");
   if (!c) return;
@@ -454,6 +491,59 @@ execBtn.addEventListener("click", function(e){
   }
   if (reduced){ frame(); } else { (function loop(){ frame(); requestAnimationFrame(loop); })(); }
 })();
+
+const execModal = document.getElementById("exec-modal");
+const modalLinkText = document.getElementById("modal-link-text");
+const modalCopyBtn = document.getElementById("modal-copy-btn");
+const modalCopyText = document.getElementById("modal-copy-text");
+const modalToast = document.getElementById("modal-toast");
+modalLinkText.textContent = EXEC_LINK;
+function openExecModal(){
+  modalLinkText.textContent = EXEC_LINK;
+  execModal.classList.add("open");
+}
+function closeExecModal(){
+  execModal.classList.remove("open");
+  modalCopyText.textContent = "复制链接";
+}
+function showToast(){
+  modalToast.classList.add("show");
+  setTimeout(function(){ modalToast.classList.remove("show"); }, 1800);
+}
+modalCopyBtn.addEventListener("click", function(){
+  const finish = function(){
+    modalCopyText.textContent = "已复制 ✅";
+    showToast();
+    setTimeout(closeExecModal, 500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(EXEC_LINK).then(finish).catch(function(){ fallbackCopy(EXEC_LINK); finish(); });
+  } else {
+    fallbackCopy(EXEC_LINK); finish();
+  }
+});
+document.getElementById("modal-close-btn").addEventListener("click", closeExecModal);
+document.getElementById("modal-x").addEventListener("click", closeExecModal);
+execModal.addEventListener("click", function(e){
+  if (e.target === execModal) closeExecModal();
+});
+addEventListener("keydown", function(e){
+  if (e.key === "Escape" && execModal.classList.contains("open")) closeExecModal();
+});
 </script>
+
+<div class="modal-overlay" id="exec-modal">
+  <div class="modal-box">
+    <button class="modal-x" id="modal-x" aria-label="关闭">✕</button>
+    <div class="modal-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>WX HUB · 执行链接</div>
+    <div class="modal-desc">复制以下代码，粘贴到 Roblox 执行器中运行</div>
+    <div class="modal-link-box" id="modal-link-text"></div>
+    <div class="modal-actions">
+      <button class="modal-copy-btn" id="modal-copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span id="modal-copy-text">复制链接</span></button>
+      <button class="modal-close-btn" id="modal-close-btn">关闭</button>
+    </div>
+  </div>
+</div>
+<div class="modal-toast" id="modal-toast">✅ 已复制到剪贴板</div>
 </body>
 </html>
