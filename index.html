@@ -76,7 +76,7 @@ h1 .hl{background:linear-gradient(90deg,#ff3c82,#ffaa3c,#f0f050,#50e68c,#46aaff,
 .btn-ghost svg,.btn-primary svg{width:1rem;height:1rem}
 footer{position:relative;z-index:50;border-top:1px solid #27272a;padding:2rem 1rem;text-align:center;color:#a1a1aa;font-size:.8rem;background:#000}
 footer b{color:#a78bfa}
-#music-player{position:fixed;right:1.25rem;bottom:1.25rem;z-index:1300;display:flex;align-items:center;gap:.6rem;background:rgba(24,16,42,.92);border:1px solid rgba(139,92,246,.45);border-radius:9999px;padding:.45rem .9rem .45rem .45rem;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .2s;user-select:none}
+#music-player{position:fixed;right:1.25rem;bottom:1.25rem;z-index:1300;display:flex;align-items:center;gap:.6rem;background:rgba(24,16,42,.92);border:1px solid rgba(139,92,246,.45);border-radius:9999px;padding:.45rem .9rem .45rem .45rem;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .2s;user-select:none;cursor:pointer}
 #music-player:hover{border-color:rgba(167,139,250,.7)}
 #music-disc{width:2.25rem;height:2.25rem;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(167,139,250,.5);animation:discSpin 6s linear infinite;animation-play-state:paused;background:#18181b;display:flex;align-items:center;justify-content:center}
 #music-player.playing #music-disc{animation-play-state:running}
@@ -85,6 +85,8 @@ footer b{color:#a78bfa}
 #music-info{min-width:0}
 #music-name{font-size:.72rem;font-weight:700;color:#fff;white-space:nowrap;max-width:9rem;overflow:hidden;text-overflow:ellipsis}
 #music-singer{font-size:.62rem;color:#a78bfa;white-space:nowrap}
+#music-mute-hint{position:fixed;right:1.25rem;bottom:4.6rem;z-index:1300;font-size:.65rem;color:#c4b5fd;background:rgba(24,16,42,.9);border:1px solid rgba(139,92,246,.45);border-radius:9999px;padding:.3rem .8rem;animation:pulse 1.6s ease-in-out infinite}
+#music-mute-hint.hidden{display:none}
 #music-toggle{width:1.9rem;height:1.9rem;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#7c3aed;color:#fff;transition:.15s;border:0;cursor:pointer}
 #music-toggle:hover{background:#8b5cf6}
 #music-toggle svg{width:.85rem;height:.85rem}
@@ -101,6 +103,7 @@ footer b{color:#a78bfa}
 </div>
 <audio id="bg-music" loop preload="auto" referrerpolicy="no-referrer"
   src="https://music.163.com/song/media/outer/url?id=3454362546.mp3"></audio>
+<div id="music-mute-hint" class="hidden">🔇 已自动静音播放，点击任意处开声音</div>
 <div id="music-player" title="点击播放/暂停">
   <div id="music-disc"><img id="music-cover" src="" alt="" /></div>
   <div id="music-info">
@@ -149,30 +152,23 @@ footer b{color:#a78bfa}
 <footer>© 2026 <b>WX</b> HUB · 即将免费开源 · QQ 群：959952398 · 客服：1969727442</footer>
 <script>
 /* ================= 核心：联网校准倒计时 ================= */
-// 目标：下周六（2026-12-12）下午 17:30，本地时区
-// 自动联网获取标准时间，失败则回退本地时间，并每秒滚动校准
-// 上面这个备用方案太绕，直接用几个可靠的"取回 Unix 秒"接口
 async function fetchServerTime(){
-  // 方案1：worldtimeapi（返回 utc_datetime）
   try {
     const r = await fetch("https://worldtimeapi.org/api/timezone/Asia/Shanghai", {cache:"no-store"});
     if (r.ok){
       const d = await r.json();
-      return new Date(d.utc_datetime).getTime() + (d.utc_datetime.includes(".") ? 0 : 0);
+      return new Date(d.utc_datetime).getTime();
     }
   } catch(e){}
-  // 方案2：worldtimeapi ip 端点
   try {
     const r = await fetch("https://worldtimeapi.org/api/ip", {cache:"no-store"});
     if (r.ok){ const d = await r.json(); return new Date(d.utc_datetime).getTime(); }
   } catch(e){}
-  // 方案3：阿里云 NTP over HTTP（返回毫秒时间戳 X-Server-Time / Date 头）
   try {
     const r = await fetch("https://acs.aliyun.com/h/142895aa31ba77b21e569ea2a05e4a3d-6c5b54d0b9", {cache:"no-store", mode:"no-cors"});
     const dateHeader = r.headers.get("Date");
     if (dateHeader) return new Date(dateHeader).getTime();
   } catch(e){}
-  // 方案4：任何带 Date 响应头的站点
   try {
     const r = await fetch("https://www.baidu.com", {cache:"no-store", mode:"no-cors"});
     const dateHeader = r.headers.get("Date");
@@ -184,17 +180,15 @@ async function fetchServerTime(){
 function getNextSaturday1730(){
   const now = new Date();
   const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 17, 30, 0, 0);
-  let add = (6 - now.getDay() + 7) % 7;   // 到周六
-  if (add === 0 && now >= t) add = 7;      // 今天就是周六且已过点 → 下周
+  let add = (6 - now.getDay() + 7) % 7;
+  if (add === 0 && now >= t) add = 7;
   if (add === 0 && now <  t) add = 0;
   t.setDate(t.getDate() + add);
   return t;
 }
 const TARGET = getNextSaturday1730();
 
-// 时间基准：offset = serverTime - localTime
-let clockOffset = 0;   // 默认 0，即直接用本地时间
-let calibrated = false;
+let clockOffset = 0;
 const netStatus = document.getElementById("net-status");
 const netText = document.getElementById("net-status-text");
 const navClock = document.getElementById("nav-clock");
@@ -219,7 +213,6 @@ function setNum(el, v){
     el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
   }
 }
-// 进度条：以 7 天为一个周期估算
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 function tick(){
   const now = nowMs();
@@ -245,8 +238,6 @@ function tick(){
 }
 setInterval(tick, 250); tick();
 
-// ========== 执行链接按钮：锁定 / 解锁 ==========
-// TODO: 倒计时结束后把真实执行链接填到 exec-btn 的 href 里（目前解锁后点开是空的）
 const execBtn = document.getElementById("exec-btn");
 const execText = document.getElementById("exec-btn-text");
 let execUnlocked = false;
@@ -257,7 +248,6 @@ function unlockExecBtn(){
   execBtn.classList.add("unlocked");
   execText.textContent = "执行链接 · 已解锁";
   execBtn.title = "执行链接已解锁";
-  // 注意：href 目前仍是占位 "#"，到时候在这里替换为真实执行链接
 }
 execBtn.addEventListener("click", function(e){
   if (!execUnlocked){
@@ -266,15 +256,12 @@ execBtn.addEventListener("click", function(e){
     execText.textContent = "还未解锁，等倒计时结束～";
     setTimeout(function(){ if(!execUnlocked) execText.textContent = "执行链接 · 未解锁"; }, 1500);
   }
-  // 已解锁时不拦截，但 href 是占位 "#"，点开后需在代码里换成真实链接
 });
 
-// 联网校准
 (async () => {
   const server = await fetchServerTime();
   if (server !== null){
     clockOffset = server - Date.now();
-    calibrated = true;
     netStatus.classList.add("on");
     netText.textContent = "已联网校准时间（标准时间源）· 误差已修正 " + Math.abs(clockOffset) + " ms";
   } else {
@@ -285,60 +272,91 @@ execBtn.addEventListener("click", function(e){
 })();
 
 
-/* ================= 背景音乐：打开页面自动播放 ================= */
+/* ================= 背景音乐：进来自动播放（新逻辑） ================= */
 (function(){
   const audio = document.getElementById("bg-music");
   const player = document.getElementById("music-player");
   const btn = document.getElementById("music-toggle");
   const iconPlay = document.getElementById("music-icon-play");
   const iconPause = document.getElementById("music-icon-pause");
+  const muteHint = document.getElementById("music-mute-hint");
   const SONG_ID = "3454362546";
-  // 多个音源，按顺序自动回退
   const MUSIC_SOURCES = [
     "https://music.163.com/song/media/outer/url?id=" + SONG_ID + ".mp3",
     "https://api.injahow.cn/meting/?type=url&id=" + SONG_ID,
     SONG_ID + ".mp3"
   ];
-  let userPaused = false;
   let srcIdx = 0;
+  // 状态：userPaused = 用户主动点了暂停；autoplayBlocked = 浏览器拦了有声自动播放，正在静音兜底
+  let userPaused = false;
+  let autoplayBlocked = false;
+  let audioReady = false;
+
   function refreshIcon(){
     const playing = !audio.paused;
     player.classList.toggle("playing", playing);
     iconPlay.style.display = playing ? "none" : "block";
     iconPause.style.display = playing ? "block" : "none";
+    // 只有"被浏览器强制静音播放"时才显示提示气泡
+    muteHint.classList.toggle("hidden", !(playing && audio.muted));
   }
-  function attempt(){
-    if (userPaused) return;
+
+  function playUnmuted(){
     audio.muted = false;
-    audio.play().then(refreshIcon).catch(() => {
-      // 浏览器禁止有声自动播放时，先静音播，等用户交互再开声
-      audio.muted = true;
-      audio.play().then(refreshIcon).catch(() => {});
+    return audio.play().then(() => {
+      autoplayBlocked = false;
+      refreshIcon();
     });
   }
+
+  function playMutedFallback(){
+    audio.muted = true;
+    return audio.play().then(() => {
+      autoplayBlocked = true;
+      refreshIcon();
+    }).catch(() => {});
+  }
+
+  // 页面一加载就尝试自动播放：
+  // 1) 先试有声 → 成功就完事
+  // 2) 被拦 → 自动转静音播放（浏览器允许），并在播放器上方提示"点击任意处开声音"
+  function attemptAutoplay(){
+    playUnmuted().catch(() => {
+      playMutedFallback();
+    });
+  }
+
   audio.addEventListener("error", () => {
     if (srcIdx < MUSIC_SOURCES.length - 1){
       srcIdx++;
       audio.src = MUSIC_SOURCES[srcIdx];
-      attempt();
+      if (!userPaused) attemptAutoplay();
     }
   });
-  // 首次点击/按键时，把静音自动播放变成有声
-  const kick = () => {
+
+  // 一旦用户与页面产生任意交互（点哪都行）：
+  // - 如果正在静音兜底播放 → 立刻恢复声音
+  // - 如果之前完全没播成功 → 再试一次有声播放
+  function onUserGesture(){
     if (userPaused) return;
-    if (audio.paused) attempt();
-    else if (audio.muted){ audio.muted = false; refreshIcon(); }
-    removeEventListener("pointerdown", kick);
-    removeEventListener("keydown", kick);
-  };
-  addEventListener("pointerdown", kick);
-  addEventListener("keydown", kick);
+    if (audio.paused){
+      playUnmuted().catch(() => playMutedFallback());
+    } else if (audio.muted){
+      playUnmuted().catch(() => {});
+    }
+  }
+  addEventListener("pointerdown", onUserGesture);
+  addEventListener("keydown", onUserGesture);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !userPaused && audio.paused) onUserGesture();
+  });
+
+  // 播放器按钮：切换播放/暂停（用户主动操作）
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (audio.paused){
       userPaused = false;
-      audio.muted = false;
-      audio.play().then(refreshIcon).catch(() => {});
+      playUnmuted().catch(() => playMutedFallback());
     } else {
       userPaused = true;
       audio.pause();
@@ -348,6 +366,18 @@ execBtn.addEventListener("click", function(e){
   player.addEventListener("click", () => btn.click());
   audio.addEventListener("play", refreshIcon);
   audio.addEventListener("pause", refreshIcon);
+
+  // 等音频元数据就绪后再发起自动播放（避免部分浏览器在数据未就绪时 play() 失败）
+  function start(){
+    if (audioReady) return;
+    audioReady = true;
+    attemptAutoplay();
+  }
+  if (audio.readyState >= 2) start();
+  else audio.addEventListener("canplay", start, { once: true });
+  // 兜底：2 秒后无论如何都试一次，防止 canplay 一直不触发
+  setTimeout(start, 2000);
+
   // 动态拉取歌名 / 歌手 / 封面
   (function loadMeta(){
     const nameEl = document.getElementById("music-name");
@@ -364,10 +394,9 @@ execBtn.addEventListener("click", function(e){
       })
       .catch(() => { nameEl.textContent = "网易云音乐"; });
   })();
-  attempt();
 })();
 
-/* ================= 星空背景（沿用原站） ================= */
+/* ================= 星空背景 ================= */
 (function(){
   const c = document.getElementById("bg-canvas");
   if (!c) return;
