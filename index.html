@@ -76,6 +76,19 @@ h1 .hl{background:linear-gradient(90deg,#ff3c82,#ffaa3c,#f0f050,#50e68c,#46aaff,
 .btn-ghost svg,.btn-primary svg{width:1rem;height:1rem}
 footer{position:relative;z-index:50;border-top:1px solid #27272a;padding:2rem 1rem;text-align:center;color:#a1a1aa;font-size:.8rem;background:#000}
 footer b{color:#a78bfa}
+#music-player{position:fixed;right:1.25rem;bottom:1.25rem;z-index:1300;display:flex;align-items:center;gap:.6rem;background:rgba(24,16,42,.92);border:1px solid rgba(139,92,246,.45);border-radius:9999px;padding:.45rem .9rem .45rem .45rem;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .2s;user-select:none}
+#music-player:hover{border-color:rgba(167,139,250,.7)}
+#music-disc{width:2.25rem;height:2.25rem;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(167,139,250,.5);animation:discSpin 6s linear infinite;animation-play-state:paused;background:#18181b;display:flex;align-items:center;justify-content:center}
+#music-player.playing #music-disc{animation-play-state:running}
+#music-disc img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes discSpin{to{transform:rotate(360deg)}}
+#music-info{min-width:0}
+#music-name{font-size:.72rem;font-weight:700;color:#fff;white-space:nowrap;max-width:9rem;overflow:hidden;text-overflow:ellipsis}
+#music-singer{font-size:.62rem;color:#a78bfa;white-space:nowrap}
+#music-toggle{width:1.9rem;height:1.9rem;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#7c3aed;color:#fff;transition:.15s;border:0;cursor:pointer}
+#music-toggle:hover{background:#8b5cf6}
+#music-toggle svg{width:.85rem;height:.85rem}
+@media(max-width:480px){#music-info{display:none}}
 @media(prefers-reduced-motion:reduce){.blob{animation:none}.badge .pulse{animation:none}}
 @media(max-width:480px){.cd-sep{display:none}.cd-unit{width:calc(50% - .5rem)}}
 </style>
@@ -88,6 +101,17 @@ footer b{color:#a78bfa}
 </div>
 <audio id="bg-music" loop preload="auto" referrerpolicy="no-referrer"
   src="https://music.163.com/song/media/outer/url?id=3454362546.mp3"></audio>
+<div id="music-player" title="点击播放/暂停">
+  <div id="music-disc"><img id="music-cover" src="" alt="" /></div>
+  <div id="music-info">
+    <div id="music-name">加载中…</div>
+    <div id="music-singer">网易云音乐</div>
+  </div>
+  <button id="music-toggle" aria-label="播放/暂停音乐">
+    <svg id="music-icon-play" viewBox="0 0 24 24" fill="currentColor" style="display:block"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+    <svg id="music-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>
+  </button>
+</div>
 <canvas id="bg-canvas" aria-hidden="true"></canvas>
 <nav>
   <div class="nav-inner">
@@ -261,23 +285,35 @@ execBtn.addEventListener("click", function(e){
 })();
 
 
-/* ================= 背景音乐：打开页面自动播放（无播放器UI，纯后台播放） ================= */
+/* ================= 背景音乐：打开页面自动播放 ================= */
 (function(){
   const audio = document.getElementById("bg-music");
+  const player = document.getElementById("music-player");
+  const btn = document.getElementById("music-toggle");
+  const iconPlay = document.getElementById("music-icon-play");
+  const iconPause = document.getElementById("music-icon-pause");
   const SONG_ID = "3454362546";
+  // 多个音源，按顺序自动回退
   const MUSIC_SOURCES = [
     "https://music.163.com/song/media/outer/url?id=" + SONG_ID + ".mp3",
     "https://api.injahow.cn/meting/?type=url&id=" + SONG_ID,
     SONG_ID + ".mp3"
   ];
-  let userStopped = false;
+  let userPaused = false;
   let srcIdx = 0;
+  function refreshIcon(){
+    const playing = !audio.paused;
+    player.classList.toggle("playing", playing);
+    iconPlay.style.display = playing ? "none" : "block";
+    iconPause.style.display = playing ? "block" : "none";
+  }
   function attempt(){
-    if (userStopped) return;
+    if (userPaused) return;
     audio.muted = false;
-    audio.play().catch(() => {
+    audio.play().then(refreshIcon).catch(() => {
+      // 浏览器禁止有声自动播放时，先静音播，等用户交互再开声
       audio.muted = true;
-      audio.play().catch(() => {});
+      audio.play().then(refreshIcon).catch(() => {});
     });
   }
   audio.addEventListener("error", () => {
@@ -287,17 +323,50 @@ execBtn.addEventListener("click", function(e){
       attempt();
     }
   });
+  // 首次点击/按键时，把静音自动播放变成有声
   const kick = () => {
-    if (userStopped) return;
+    if (userPaused) return;
     if (audio.paused) attempt();
-    else if (audio.muted){ audio.muted = false; }
+    else if (audio.muted){ audio.muted = false; refreshIcon(); }
     removeEventListener("pointerdown", kick);
     removeEventListener("keydown", kick);
   };
   addEventListener("pointerdown", kick);
   addEventListener("keydown", kick);
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (audio.paused){
+      userPaused = false;
+      audio.muted = false;
+      audio.play().then(refreshIcon).catch(() => {});
+    } else {
+      userPaused = true;
+      audio.pause();
+      refreshIcon();
+    }
+  });
+  player.addEventListener("click", () => btn.click());
+  audio.addEventListener("play", refreshIcon);
+  audio.addEventListener("pause", refreshIcon);
+  // 动态拉取歌名 / 歌手 / 封面
+  (function loadMeta(){
+    const nameEl = document.getElementById("music-name");
+    const singerEl = document.getElementById("music-singer");
+    const coverEl = document.getElementById("music-cover");
+    fetch("https://api.injahow.cn/meting/?type=song&id=" + SONG_ID)
+      .then(r => r.json())
+      .then(d => {
+        const s = Array.isArray(d) ? d[0] : d;
+        if (!s) return;
+        if (s.name) nameEl.textContent = s.name;
+        if (s.artist) singerEl.textContent = s.artist + " · 网易云音乐";
+        if (s.pic) coverEl.src = s.pic;
+      })
+      .catch(() => { nameEl.textContent = "网易云音乐"; });
+  })();
   attempt();
 })();
+
 /* ================= 星空背景（沿用原站） ================= */
 (function(){
   const c = document.getElementById("bg-canvas");
