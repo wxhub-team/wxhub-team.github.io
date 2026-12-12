@@ -1,555 +1,716 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="referrer" content="no-referrer" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WX HUB · 敬请期待</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>WX HUB · 免费版 · 丝滑滚动叙事</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
 <style>
-:root{ --primary:269 97% 63%; }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{line-height:1.5;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
-body{background:#000;color:#fff;min-height:100vh;overflow-x:hidden;display:flex;flex-direction:column}
-::selection{background:hsla(var(--primary),.3)}
+
+:root{
+  --bg:#050508;
+  --ink:#f4f4f5;
+  --dim:#8b8b93;
+  --violet:#7c3aed;
+  --violet-l:#a78bfa;
+  --violet-glow:rgba(139,92,246,.45);
+  --line:rgba(139,92,246,.22);
+  --serif:"Helvetica Neue",Helvetica,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(139,92,246,.35)}
 a{color:inherit;text-decoration:none}
-.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.blob{position:absolute;border-radius:50%;will-change:transform}
-.blob-1{width:46rem;height:46rem;top:-14rem;left:50%;margin-left:-36rem;
-  background:radial-gradient(circle,rgba(124,58,237,.17) 0%,rgba(124,58,237,.06) 45%,transparent 70%);
-  filter:blur(60px);animation:drift1 24s ease-in-out infinite alternate}
-.blob-2{width:34rem;height:34rem;top:34%;right:-14rem;
-  background:radial-gradient(circle,rgba(109,40,217,.13) 0%,transparent 65%);
-  filter:blur(70px);animation:drift2 30s ease-in-out infinite alternate}
-.blob-3{width:30rem;height:30rem;bottom:-10rem;left:-12rem;
-  background:radial-gradient(circle,rgba(113,113,122,.14) 0%,transparent 65%);
-  filter:blur(70px);animation:drift3 36s ease-in-out infinite alternate}
-@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(4rem,3rem) scale(1.08)}}
-@keyframes drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-3rem,-4rem) scale(1.05)}}
-@keyframes drift3{from{transform:translate(0,0) scale(1.05)}to{transform:translate(3rem,-2rem) scale(1)}}
-#bg-canvas{position:fixed;inset:0;z-index:0;opacity:.5;pointer-events:none}
-nav{position:fixed;top:0;left:0;right:0;z-index:120;border-bottom:1px solid #27272a;background:rgba(0,0,0,.8);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-.nav-inner{max-width:80rem;margin:0 auto;padding:0 1rem;height:4rem;display:flex;align-items:center;justify-content:space-between}
-.logo{font-weight:700;font-size:1.25rem;letter-spacing:-.05em;color:#fff}
-.logo .accent{color:hsl(var(--primary))}
-.nav-time{font-size:.8rem;color:#a1a1aa;font-family:ui-monospace,monospace}
-.nav-time b{color:#a78bfa}
-main{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8rem 1rem 4rem;z-index:10;text-align:center}
-.badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.35);border-radius:9999px;padding:.45rem 1.25rem;font-size:.8rem;font-weight:700;color:#c4b5fd;letter-spacing:.08em;margin-bottom:1.75rem}
-.badge .pulse{width:.5rem;height:.5rem;border-radius:50%;background:#52de78;box-shadow:0 0 8px rgba(82,222,120,.8);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
-h1{font-size:clamp(2.5rem,8vw,5rem);font-weight:900;letter-spacing:-.025em;line-height:1.15;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4em}
-h1 .hl{background:linear-gradient(90deg,#ff3c82,#ffaa3c,#f0f050,#50e68c,#46aaff,#b45aff,#ff3c82);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradMove 3s linear infinite}
+button{font-family:inherit;cursor:pointer}
+
+#loader{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;transition:opacity .6s ease,visibility .6s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .lg{font-size:1.6rem;font-weight:900;letter-spacing:.4em}
+#loader .lg b{color:var(--violet-l)}
+#loader .bar{width:min(60vw,220px);height:2px;background:#1c1c22;border-radius:99px;overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--violet-l));transition:width .9s cubic-bezier(.22,1,.36,1)}
+
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;z-index:5;overflow:hidden}
+.hero .kicker{font-size:.72rem;letter-spacing:.5em;color:var(--violet-l);font-weight:700;margin-bottom:2rem;opacity:0}
+.hero h1{font-size:clamp(3.2rem,11vw,9rem);font-weight:900;letter-spacing:-.03em;line-height:1.02}
+.hero h1 .row{display:block;overflow:hidden}
+.hero h1 .row span{display:inline-block;transform:translateY(110%)}
+.hero h1 .hollow{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.9)}
+.hero h1 .grad{background:linear-gradient(90deg,var(--violet-l),var(--violet),#ff3c82,var(--violet-l));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradMove 5s linear infinite}
 @keyframes gradMove{to{background-position:300% 0}}
-.subtitle{color:#a1a1aa;font-size:clamp(.95rem,2.5vw,1.15rem);margin-top:1rem;line-height:1.75;max-width:40rem}
-.subtitle b{color:#a78bfa}
-.countdown{display:flex;align-items:stretch;justify-content:center;gap:clamp(.5rem,2vw,1.25rem);margin-top:3rem;flex-wrap:wrap}
-.cd-unit{position:relative;min-width:clamp(4.5rem,14vw,8rem);background:rgba(9,9,11,.85);border:1px solid #27272a;border-radius:1.25rem;padding:1.5rem 1rem 1.1rem;box-shadow:0 25px 50px -12px rgba(0,0,0,.5)}
-.cd-unit::before{content:"";position:absolute;inset:-1px;border-radius:1.3rem;padding:1px;background:linear-gradient(120deg,rgba(139,92,246,.5),transparent 40%,transparent 60%,rgba(139,92,246,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.cd-num{display:block;font-size:clamp(2rem,7vw,3.75rem);font-weight:900;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
-.cd-num.tick{animation:tick .35s ease}
-@keyframes tick{0%{transform:translateY(-12px);opacity:.3;filter:blur(3px)}100%{transform:translateY(0);opacity:1;filter:blur(0)}}
-.cd-label{display:block;margin-top:.75rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.22em;color:#71717a;font-weight:600}
-.cd-sep{align-self:center;font-size:clamp(1.5rem,5vw,3rem);font-weight:900;color:rgba(139,92,246,.5);padding-bottom:1.2rem}
-.target{margin-top:2rem;display:inline-flex;align-items:center;gap:.5rem;background:rgba(24,24,27,.6);border:1px solid #27272a;border-radius:9999px;padding:.5rem 1.25rem;font-size:.8rem;color:#a1a1aa}
-.target svg{width:.85rem;height:.85rem;color:#a78bfa;flex-shrink:0}
-.target b{color:#e4e4e7;font-variant-numeric:tabular-nums}
-.status{margin-top:1rem;font-size:.72rem;color:#52525b;display:flex;align-items:center;gap:.4rem}
-.status .dot{width:.4rem;height:.4rem;border-radius:50%;background:#52525b}
-.status.on .dot{background:#52de78;box-shadow:0 0 6px rgba(82,222,120,.8)}
-.status.on{color:#a1a1aa}
-.progress{width:min(90vw,36rem);margin-top:2.5rem}
-.progress-label{display:flex;justify-content:space-between;font-size:.7rem;color:#71717a;margin-bottom:.5rem}
-.progress-bar{height:.5rem;border-radius:9999px;background:#18181b;overflow:hidden}
-.progress-bar i{display:block;height:100%;width:0;border-radius:9999px;background:linear-gradient(90deg,#6c48ac,#8b5cf6,#7c3aed);transition:width 1s ease;box-shadow:0 0 12px rgba(139,92,246,.5)}
-.btn-row{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:3rem}
-.btn-primary{display:inline-flex;align-items:center;gap:.625rem;height:3rem;padding:0 1.75rem;background:#7c3aed;color:#fff;font-weight:700;border-radius:.75rem;box-shadow:0 10px 15px -3px rgba(76,29,149,.3);transition:.15s}
-.btn-primary:hover{background:#8b5cf6}
-.btn-ghost{display:inline-flex;align-items:center;gap:.625rem;height:3rem;padding:0 1.5rem;background:rgba(39,39,42,.8);color:#e4e4e7;font-weight:600;border-radius:.75rem;border:1px solid #3f3f46;transition:.15s}
-.btn-ghost:hover{border-color:#71717a;color:#fff}
-.btn-ghost.locked{opacity:.55;cursor:not-allowed;border-style:dashed;color:#71717a}
-.btn-ghost.locked:hover{border-color:#3f3f46;color:#71717a;transform:none}
-.btn-ghost.locked svg{color:#71717a}
-.btn-ghost.shake{animation:btnShake .4s}
-@keyframes btnShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.btn-ghost.unlocked{opacity:1;border-style:solid;border-color:rgba(139,92,246,.6);color:#c4b5fd;box-shadow:0 0 18px rgba(139,92,246,.25)}
-.btn-ghost.unlocked:hover{border-color:#a78bfa;color:#fff;background:rgba(139,92,246,.12)}
-.btn-ghost svg,.btn-primary svg{width:1rem;height:1rem}
-footer{position:relative;z-index:50;border-top:1px solid #27272a;padding:2rem 1rem;text-align:center;color:#a1a1aa;font-size:.8rem;background:#000}
-footer b{color:#a78bfa}
-#music-player{position:fixed;right:1.25rem;bottom:1.25rem;z-index:1300;display:flex;align-items:center;gap:.6rem;background:rgba(24,16,42,.92);border:1px solid rgba(139,92,246,.45);border-radius:9999px;padding:.45rem .9rem .45rem .45rem;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .2s;user-select:none;cursor:pointer}
-#music-player:hover{border-color:rgba(167,139,250,.7)}
-#music-disc{width:2.25rem;height:2.25rem;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(167,139,250,.5);animation:discSpin 6s linear infinite;animation-play-state:paused;background:#18181b;display:flex;align-items:center;justify-content:center}
-#music-player.playing #music-disc{animation-play-state:running}
-#music-disc img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .sub{margin-top:2.2rem;color:var(--dim);font-size:clamp(.85rem,2vw,1.05rem);letter-spacing:.14em;line-height:2;opacity:0}
+
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none}
+.ambient i{position:absolute;border-radius:50%;filter:blur(90px)}
+.ambient .a1{width:52vw;height:52vw;top:-18vw;right:-14vw;background:radial-gradient(circle,rgba(124,58,237,.16),transparent 65%)}
+.ambient .a2{width:40vw;height:40vw;bottom:-16vw;left:-12vw;background:radial-gradient(circle,rgba(76,29,149,.14),transparent 65%)}
+
+.h-section{position:relative;height:100vh;width:100%;overflow:hidden;z-index:5}
+.h-track{display:flex;height:100vh;width:max-content;will-change:transform}
+.h-panel{
+  position:relative;flex-shrink:0;
+  width:100vw;height:100vh;
+  display:flex;align-items:center;
+  padding:clamp(1.5rem,6vw,7rem);
+  overflow:hidden;
+}
+
+.p-bg{position:absolute;inset:0;pointer-events:none}
+.p-content{position:relative;z-index:3;max-width:56rem;will-change:transform,opacity}
+.p-index{position:absolute;top:clamp(4.5rem,10vh,6rem);left:clamp(1.5rem,6vw,7rem);z-index:3;font-family:ui-monospace,monospace;font-size:.7rem;letter-spacing:.3em;color:var(--dim)}
+.p-index b{color:var(--violet-l)}
+.p-tag{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.32em;color:var(--violet-l);border:1px solid var(--line);border-radius:99px;padding:.45rem 1.1rem;margin-bottom:1.6rem;backdrop-filter:blur(6px)}
+.p-title{font-size:clamp(2.4rem,7vw,5.2rem);font-weight:900;letter-spacing:-.02em;line-height:1.08;margin-bottom:1.4rem}
+.p-title .hollow{color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.85)}
+.p-title .grad{background:linear-gradient(90deg,var(--violet-l),var(--violet),#ff3c82);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradMove 4.5s linear infinite}
+.p-desc{color:var(--dim);font-size:clamp(.85rem,1.6vw,1.02rem);line-height:2;max-width:34rem;letter-spacing:.04em}
+.p-desc b{color:var(--violet-l);font-weight:600}
+
+.panel-free{background:radial-gradient(120% 100% at 20% 50%,rgba(124,58,237,.10),transparent 60%)}
+.panel-free .p-title{font-size:clamp(3rem,10vw,8rem)}
+
+.panel-games .p-bg{background:
+  linear-gradient(rgba(139,92,246,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(139,92,246,.05) 1px,transparent 1px);
+  background-size:72px 72px}
+.game-grid{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem;max-width:44rem}
+.game-chip{font-size:.78rem;color:#c8c8d2;border:1px solid rgba(139,92,246,.25);background:rgba(139,92,246,.06);border-radius:99px;padding:.5rem 1.05rem;letter-spacing:.05em;transition:.2s;backdrop-filter:blur(4px)}
+.game-chip:hover{border-color:var(--violet-l);color:#fff;transform:translateY(-2px)}
+.game-chip.hot{color:var(--violet-l);border-color:rgba(139,92,246,.55)}
+.game-more{margin-top:1rem;font-size:.72rem;color:var(--dim);letter-spacing:.12em}
+
+.feat-row{display:flex;gap:1rem;margin-top:2.2rem;flex-wrap:wrap}
+.feat-card{flex:1;min-width:15rem;background:rgba(10,10,14,.6);border:1px solid rgba(139,92,246,.2);border-radius:1.1rem;padding:1.4rem 1.5rem;backdrop-filter:blur(8px);transition:.2s}
+.feat-card:hover{border-color:rgba(139,92,246,.5);transform:translateY(-4px)}
+.feat-card h3{font-size:.95rem;font-weight:800;margin-bottom:.55rem;color:#fff;letter-spacing:.04em}
+.feat-card p{font-size:.8rem;color:var(--dim);line-height:1.85}
+
+.exec-box{margin-top:2rem;background:rgba(6,6,10,.85);border:1px solid rgba(139,92,246,.35);border-radius:.9rem;padding:1.05rem 1.3rem;font-family:ui-monospace,Menlo,monospace;font-size:clamp(.7rem,1.7vw,.88rem);color:var(--violet-l);word-break:break-all;line-height:1.7;user-select:all;cursor:text;max-width:34rem;box-shadow:inset 0 0 30px rgba(139,92,246,.07)}
+.btn-row{display:flex;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.55rem;height:3rem;padding:0 1.7rem;border-radius:.75rem;font-size:.88rem;font-weight:700;letter-spacing:.06em;transition:.18s;border:1px solid transparent}
+.btn-solid{background:var(--violet);color:#fff;box-shadow:0 12px 30px -8px rgba(124,58,237,.55)}
+.btn-solid:hover{background:var(--violet-l);transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.04);color:#e4e4e7;border-color:rgba(255,255,255,.14)}
+.btn-ghost:hover{border-color:var(--violet-l);color:#fff}
+
+.panel-custom{background:radial-gradient(100% 100% at 80% 20%,rgba(255,60,130,.06),transparent 55%)}
+.qq-line{margin-top:2rem;display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.qq-line .lab{font-size:.7rem;letter-spacing:.3em;color:var(--dim)}
+.qq-line .num{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:900;color:#fff;font-family:ui-monospace,monospace;letter-spacing:.06em}
+
+.model-wrap{position:absolute;top:50%;left:50%;z-index:1;pointer-events:none;perspective:1100px;will-change:transform}
+.model{position:relative;width:clamp(240px,32vw,460px);height:clamp(240px,32vw,460px);transform-style:preserve-3d}
+.model .core{
+  position:absolute;inset:14%;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0%,rgba(196,181,253,.55) 8%,rgba(124,58,237,.5) 32%,rgba(30,12,64,.95) 68%,#05030d 100%);
+  box-shadow:
+    0 0 60px 10px rgba(124,58,237,.35),
+    0 0 140px 40px rgba(124,58,237,.18),
+    inset -20px -30px 60px rgba(0,0,0,.75);
+  animation:coreFloat 7s ease-in-out infinite;
+}
+@keyframes coreFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5%)}}
+
+.model .sweep{position:absolute;inset:14%;border-radius:50%;overflow:hidden;mix-blend-mode:screen;opacity:.55}
+.model .sweep::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,255,255,.35) 18deg,transparent 42deg,transparent 180deg,rgba(167,139,250,.28) 205deg,transparent 235deg);animation:sweepSpin 11s linear infinite}
+@keyframes sweepSpin{to{transform:rotate(360deg)}}
+
+.model .ring{position:absolute;top:50%;left:50%;border-radius:50%;border:1px solid rgba(167,139,250,.5)}
+.model .r1{width:100%;height:100%;transform:translate(-50%,-50%) rotateX(72deg);animation:ringSpin1 16s linear infinite}
+.model .r2{width:116%;height:116%;transform:translate(-50%,-50%) rotateX(66deg) rotateY(-14deg);border-color:rgba(139,92,246,.28);border-style:dashed;animation:ringSpin2 26s linear infinite reverse}
+@keyframes ringSpin1{from{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(0)}to{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(360deg)}}
+@keyframes ringSpin2{from{transform:translate(-50%,-50%) rotateX(66deg) rotateY(-14deg) rotateZ(0)}to{transform:translate(-50%,-50%) rotateX(66deg) rotateY(-14deg) rotateZ(360deg)}}
+
+.model .orb{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--violet-l);box-shadow:0 0 14px 4px var(--violet-glow);top:8%;left:50%;animation:orbSpin 9s linear infinite}
+@keyframes orbSpin{from{transform:rotate(0) translateX(clamp(120px,16vw,230px)) rotate(0)}to{transform:rotate(360deg) translateX(clamp(120px,16vw,230px)) rotate(-360deg)}}
+
+.h-ui{position:absolute;inset:0;z-index:6;pointer-events:none}
+.h-progress{position:absolute;left:clamp(1.5rem,6vw,7rem);bottom:2.2rem;width:min(36vw,260px);height:2px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.h-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),#ff3c82)}
+.h-counter{position:absolute;right:clamp(1.5rem,6vw,7rem);bottom:1.9rem;font-family:ui-monospace,monospace;font-size:.72rem;letter-spacing:.2em;color:var(--dim)}
+.h-counter b{color:#fff;font-size:1rem}
+.h-dots{position:absolute;right:clamp(1.5rem,6vw,7rem);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.7rem}
+.h-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.18);transition:.3s}
+.h-dots i.on{height:20px;background:var(--violet-l);box-shadow:0 0 10px var(--violet-glow)}
+.h-hint{position:absolute;left:50%;bottom:2.1rem;transform:translateX(-50%);font-size:.62rem;letter-spacing:.4em;color:var(--dim);display:flex;align-items:center;gap:.6rem;transition:opacity .4s}
+.h-hint::after{content:"→";color:var(--violet-l);animation:hintNudge 1.6s ease-in-out infinite}
+@keyframes hintNudge{50%{transform:translateX(6px)}}
+
+.afterword{position:relative;z-index:5;background:var(--bg);padding:clamp(5rem,12vh,9rem) clamp(1.5rem,6vw,7rem) 4rem;max-width:72rem;margin:0 auto}
+.afterword .sec-kicker{font-size:.68rem;letter-spacing:.4em;color:var(--violet-l);font-weight:700;margin-bottom:1.2rem}
+.afterword h2{font-size:clamp(1.8rem,5vw,3rem);font-weight:900;letter-spacing:-.02em;margin-bottom:3rem}
+.tl{position:relative;padding-left:1.6rem}
+.tl::before{content:"";position:absolute;left:.4rem;top:.4rem;bottom:.4rem;width:1px;background:linear-gradient(180deg,var(--violet),transparent)}
+.tl-item{position:relative;padding-bottom:2.2rem}
+.tl-item::before{content:"";position:absolute;left:-1.6rem;top:.35rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--bg);border:2px solid var(--violet)}
+.tl-item:first-child::before{background:var(--violet);box-shadow:0 0 12px var(--violet-glow)}
+.tl-item .t{font-family:ui-monospace,monospace;font-size:.7rem;color:var(--dim);letter-spacing:.2em;margin-bottom:.35rem}
+.tl-item h3{font-size:1rem;font-weight:800;margin-bottom:.3rem}
+.tl-item p{font-size:.82rem;color:var(--dim);line-height:1.8;max-width:36rem}
+footer{border-top:1px solid rgba(255,255,255,.07);padding:2.5rem clamp(1.5rem,6vw,7rem);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;color:var(--dim);font-size:.75rem;letter-spacing:.1em;position:relative;z-index:5}
+footer b{color:var(--violet-l)}
+
+#toast{position:fixed;left:50%;bottom:2.2rem;transform:translate(-50%,150%);z-index:900;background:rgba(18,12,32,.95);border:1px solid rgba(139,92,246,.55);color:#e9e2ff;font-size:.82rem;font-weight:600;padding:.7rem 1.5rem;border-radius:99px;transition:transform .4s cubic-bezier(.22,1,.36,1);box-shadow:0 14px 40px rgba(0,0,0,.6);letter-spacing:.05em}
+#toast.show{transform:translate(-50%,0)}
+
+.cmp-table{margin-top:2rem;border:1px solid rgba(139,92,246,.2);border-radius:1rem;overflow:hidden;max-width:44rem;background:rgba(10,10,14,.5);backdrop-filter:blur(8px)}
+.cmp-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;border-bottom:1px solid rgba(139,92,246,.12)}
+.cmp-row:last-child{border-bottom:0}
+.cmp-row>div{padding:.85rem 1rem;font-size:.78rem;color:var(--dim);letter-spacing:.03em}
+.cmp-row>div:first-child{color:#d4d4d8;font-weight:600}
+.cmp-row.head>div{background:rgba(139,92,246,.1);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.15em}
+.cmp-row.head>div:nth-child(2){color:var(--violet-l)}
+.cmp-row .yes{color:#c4b5fd;font-weight:800}
+.cmp-row .no{color:#52525b}
+.cmp-row .part{color:#a1a1aa}
+
+.review-row{display:flex;gap:1rem;margin-top:2.2rem;flex-wrap:wrap}
+.review-card{flex:1;min-width:15rem;background:rgba(10,10,14,.6);border:1px solid rgba(139,92,246,.2);border-radius:1.1rem;padding:1.5rem;backdrop-filter:blur(8px);transition:.2s}
+.review-card:hover{border-color:rgba(139,92,246,.5);transform:translateY(-4px)}
+.review-card q{display:block;color:#d4d4d8;font-size:.82rem;line-height:1.9;quotes:none;margin-bottom:1.1rem}
+.review-card .who{display:flex;align-items:center;gap:.7rem;border-top:1px solid rgba(139,92,246,.15);padding-top:.9rem}
+.review-card .av{width:2rem;height:2rem;border-radius:50%;background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.4);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:var(--violet-l)}
+.review-card .who b{font-size:.78rem;color:#fff;display:block}
+.review-card .who span{font-size:.65rem;color:var(--dim)}
+.review-card .stars{margin-left:auto;color:var(--violet-l);font-size:.7rem;letter-spacing:.15em}
+
+.finale-nums{display:flex;gap:clamp(1.5rem,5vw,4rem);margin-top:2.4rem;flex-wrap:wrap}
+.finale-nums .fn .n{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:900;letter-spacing:-.02em;color:#fff;font-family:ui-monospace,monospace}
+.finale-nums .fn .n em{font-style:normal;background:linear-gradient(90deg,var(--violet-l),#ff3c82);-webkit-background-clip:text;background-clip:text;color:transparent}
+.finale-nums .fn .l{margin-top:.4rem;font-size:.68rem;letter-spacing:.3em;color:var(--dim)}
+
+.exec-sec{position:relative;z-index:5;text-align:center;padding:clamp(5rem,14vh,9rem) 1.5rem;max-width:60rem;margin:0 auto}
+.exec-sec .k{font-size:.68rem;letter-spacing:.45em;color:var(--violet-l);font-weight:700;margin-bottom:1.2rem}
+.exec-sec h2{font-size:clamp(1.9rem,5.5vw,3.4rem);font-weight:900;letter-spacing:-.02em;margin-bottom:2.2rem}
+.exec-sec h2 em{font-style:normal;background:linear-gradient(90deg,var(--violet-l),#ff3c82);-webkit-background-clip:text;background-clip:text;color:transparent}
+.exec-big{margin:0 auto;max-width:40rem;background:rgba(6,6,10,.9);border:1px solid rgba(139,92,246,.4);border-radius:1rem;padding:1.4rem 1.6rem;font-family:ui-monospace,Menlo,monospace;font-size:clamp(.72rem,2vw,.95rem);color:var(--violet-l);word-break:break-all;line-height:1.8;user-select:all;cursor:text;box-shadow:0 0 50px rgba(139,92,246,.12),inset 0 0 30px rgba(139,92,246,.06)}
+.btn-xl{margin-top:1.8rem;height:3.4rem;padding:0 2.6rem;font-size:.95rem;border-radius:.85rem}
+.exec-tip{margin-top:1.3rem;font-size:.72rem;color:var(--dim);letter-spacing:.14em;line-height:2}
+.price-sec{position:relative;z-index:5;text-align:center;padding:clamp(3rem,8vh,5rem) 1.5rem;max-width:56rem;margin:0 auto}
+.price-sec img{width:min(100%,34rem);border-radius:1.1rem;border:1px solid rgba(139,92,246,.45);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 34px rgba(139,92,246,.12);cursor:zoom-in;transition:transform .2s;margin-top:1.6rem}
+.price-sec img:hover{transform:scale(1.015)}
+.price-sec .tip{margin-top:1rem;font-size:.7rem;color:var(--dim);letter-spacing:.12em;line-height:1.9}
+
+#mp{position:fixed;right:1.2rem;bottom:1.2rem;z-index:800;display:flex;align-items:center;gap:.6rem;background:rgba(16,11,30,.9);border:1px solid rgba(139,92,246,.45);border-radius:9999px;padding:.4rem .9rem .4rem .4rem;box-shadow:0 12px 34px rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;user-select:none;transition:border-color .2s}
+#mp:hover{border-color:rgba(167,139,250,.75)}
+#mp .disc{width:2.3rem;height:2.3rem;border-radius:50%;flex-shrink:0;border:2px solid rgba(167,139,250,.55);animation:discSpin 6s linear infinite;animation-play-state:paused;background:conic-gradient(from 0deg,#2a1650,#7c3aed,#2a1650,#4c1d95,#2a1650);display:flex;align-items:center;justify-content:center}
+#mp .disc::after{content:"";width:.55rem;height:.55rem;border-radius:50%;background:#0a0714;border:1px solid rgba(167,139,250,.6)}
+#mp.playing .disc{animation-play-state:running}
 @keyframes discSpin{to{transform:rotate(360deg)}}
-#music-info{min-width:0}
-#music-name{font-size:.72rem;font-weight:700;color:#fff;white-space:nowrap;max-width:9rem;overflow:hidden;text-overflow:ellipsis}
-#music-singer{font-size:.62rem;color:#a78bfa;white-space:nowrap}
-#music-mute-hint{position:fixed;right:1.25rem;bottom:4.6rem;z-index:1300;font-size:.65rem;color:#c4b5fd;background:rgba(24,16,42,.9);border:1px solid rgba(139,92,246,.45);border-radius:9999px;padding:.3rem .8rem;animation:pulse 1.6s ease-in-out infinite}
-#music-mute-hint.hidden{display:none}
-#music-toggle{width:1.9rem;height:1.9rem;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#7c3aed;color:#fff;transition:.15s;border:0;cursor:pointer}
-#music-toggle:hover{background:#8b5cf6}
-#music-toggle svg{width:.85rem;height:.85rem}
-@media(max-width:480px){#music-info{display:none}}
-@media(prefers-reduced-motion:reduce){.blob{animation:none}.badge .pulse{animation:none}}
-@media(max-width:480px){.cd-sep{display:none}.cd-unit{width:calc(50% - .5rem)}}
+#mp .mi{min-width:0}
+#mp .mi b{display:block;font-size:.68rem;color:#fff;white-space:nowrap;max-width:8.5rem;overflow:hidden;text-overflow:ellipsis}
+#mp .mi span{font-size:.58rem;color:var(--violet-l);white-space:nowrap}
+#mp button{width:1.85rem;height:1.85rem;border-radius:50%;border:0;flex-shrink:0;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;transition:.15s}
+#mp button:hover{background:var(--violet-l)}
+#mp button svg{width:.75rem;height:.75rem}
+@media (max-width:560px){#mp .mi{display:none}}
+.big-quote2{position:relative;z-index:5;text-align:center;padding:clamp(6rem,16vh,10rem) 1.5rem}
+.big-quote2 .line{display:block;font-size:clamp(2.2rem,7.5vw,5.6rem);font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.big-quote2 .hollow{color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.85)}
+.big-quote2 .grad{background:linear-gradient(90deg,var(--violet-l),var(--violet),#ff3c82);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradMove 4.5s linear infinite}
+.faq-wrap{max-width:44rem;margin:0 auto;padding:0 1.5rem 2rem;position:relative;z-index:5}
+.faq-wrap details{border:1px solid rgba(139,92,246,.18);border-radius:.9rem;background:rgba(10,10,14,.5);margin-bottom:.8rem;overflow:hidden;backdrop-filter:blur(6px)}
+.faq-wrap summary{list-style:none;cursor:pointer;padding:1.05rem 1.4rem;font-weight:700;font-size:.88rem;color:#f4f4f5;display:flex;justify-content:space-between;align-items:center;gap:1rem;transition:.15s}
+.faq-wrap summary::-webkit-details-marker{display:none}
+.faq-wrap summary:hover{background:rgba(139,92,246,.07)}
+.faq-wrap summary::after{content:"+";color:var(--violet-l);font-size:1.1rem;transition:.2s;flex-shrink:0}
+.faq-wrap details[open] summary::after{transform:rotate(45deg)}
+.faq-wrap .a{padding:0 1.4rem 1.2rem;color:var(--dim);font-size:.82rem;line-height:1.9}
+.faq-wrap .a b{color:var(--violet-l)}
+@media (max-width:768px){
+  .cmp-row>div{padding:.65rem .6rem;font-size:.66rem}
+}
 
-.modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease}
-.modal-overlay.open{opacity:1;pointer-events:auto}
-.modal-box{position:relative;width:min(92vw,32rem);background:rgba(12,12,16,.97);border:1px solid rgba(139,92,246,.5);border-radius:1.25rem;padding:2rem 1.75rem 1.75rem;box-shadow:0 0 60px rgba(139,92,246,.25),0 30px 60px rgba(0,0,0,.6);transform:translateY(14px) scale(.96);transition:transform .25s ease}
-.modal-overlay.open .modal-box{transform:translateY(0) scale(1)}
-.modal-title{font-size:1.15rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
-.modal-title svg{width:1.1rem;height:1.1rem;color:#a78bfa}
-.modal-desc{font-size:.75rem;color:#71717a;margin-bottom:1.25rem}
-.modal-link-box{width:100%;background:#09090b;border:1px solid #3f3f46;border-radius:.75rem;padding:.9rem 1rem;font-family:ui-monospace,monospace;font-size:.78rem;color:#c4b5fd;word-break:break-all;line-height:1.6;user-select:all;cursor:text;margin-bottom:1rem}
-.modal-link-box:focus{outline:none;border-color:#7c3aed}
-.modal-actions{display:flex;gap:.75rem}
-.modal-copy-btn{flex:1;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:#7c3aed;color:#fff;font-weight:700;font-size:.9rem;border:0;border-radius:.75rem;cursor:pointer;transition:.15s}
-.modal-copy-btn:hover{background:#8b5cf6}
-.modal-copy-btn svg{width:1rem;height:1rem}
-.modal-close-btn{height:2.75rem;padding:0 1.25rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(39,39,42,.8);color:#a1a1aa;font-weight:600;font-size:.9rem;border:1px solid #3f3f46;border-radius:.75rem;cursor:pointer;transition:.15s}
-.modal-close-btn:hover{border-color:#71717a;color:#fff}
-.modal-x{position:absolute;top:.9rem;right:.9rem;width:1.9rem;height:1.9rem;border-radius:50%;border:0;background:rgba(39,39,42,.8);color:#71717a;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
-.modal-x:hover{color:#fff;background:#3f3f46}
-.modal-toast{position:fixed;left:50%;bottom:3rem;transform:translateX(-50%) translateY(20px);z-index:3000;background:rgba(24,16,42,.95);border:1px solid rgba(139,92,246,.6);color:#c4b5fd;font-size:.85rem;font-weight:600;border-radius:9999px;padding:.6rem 1.5rem;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.modal-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:768px){
+  .model-wrap{opacity:.5}
+  .feat-card{min-width:100%}
+  .h-dots{display:none}
+  .p-index{top:4.2rem}
+}
 
-.app-banner{width:min(92vw,44rem);margin:0 auto 2.25rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.45);border-radius:1rem;padding:1rem 1.25rem 1.15rem;text-align:left;box-shadow:0 0 30px rgba(139,92,246,.15)}
-.app-banner-title{font-size:.8rem;font-weight:800;color:#c4b5fd;letter-spacing:.08em;margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem}
-.app-banner-title .live{width:.45rem;height:.45rem;border-radius:50%;background:#52de78;box-shadow:0 0 8px rgba(82,222,120,.8);animation:pulse 1.6s ease-in-out infinite}
-.app-banner p{font-size:.85rem;color:#d4d4d8;line-height:1.7}
-.app-banner p b{color:#a78bfa}
-.app-banner p .del{color:#f87171;font-weight:700}
-.btn-download{display:inline-flex;align-items:center;gap:.5rem;margin-top:.85rem;height:2.5rem;padding:0 1.25rem;background:#7c3aed;color:#fff;font-weight:700;font-size:.85rem;border-radius:.65rem;box-shadow:0 8px 20px rgba(124,58,237,.4);animation:btnGlow 2s ease-in-out infinite}
-.btn-download:hover{background:#8b5cf6}
-.btn-download svg{width:.95rem;height:.95rem}
-@keyframes btnGlow{0%,100%{box-shadow:0 8px 20px rgba(124,58,237,.4),0 0 14px rgba(139,92,246,.3)}50%{box-shadow:0 8px 20px rgba(124,58,237,.4),0 0 30px rgba(139,92,246,.65)}}
+@media (prefers-reduced-motion:reduce){
+  .model .core,.model .sweep::before,.model .r1,.model .r2,.model .orb,.hero h1 .grad{animation:none}
+  .h-hint::after{animation:none}
+}
+body.reduced .h-section{height:auto;overflow:visible}
+body.reduced .h-track{flex-direction:column;width:100%;height:auto}
+body.reduced .h-panel{width:100%;height:auto;min-height:70vh;padding:5rem 1.5rem}
+body.reduced .h-ui{display:none}
+body.reduced .model-wrap{display:none}
+body.reduced .hero h1 .row span{transform:none}
+body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
 </style>
 </head>
 <body>
-<div class="bg-glow" aria-hidden="true">
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
-</div>
-<audio id="bg-music" loop preload="auto" referrerpolicy="no-referrer"
-  src="https://music.163.com/song/media/outer/url?id=3454362546.mp3"></audio>
-<div id="music-mute-hint" class="hidden">🔇 已自动静音播放，点击任意处开声音</div>
-<div id="music-player" title="点击播放/暂停">
-  <div id="music-disc"><img id="music-cover" src="" alt="" /></div>
-  <div id="music-info">
-    <div id="music-name">加载中…</div>
-    <div id="music-singer">网易云音乐</div>
-  </div>
-  <button id="music-toggle" aria-label="播放/暂停音乐">
-    <svg id="music-icon-play" viewBox="0 0 24 24" fill="currentColor" style="display:block"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-    <svg id="music-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>
-  </button>
-</div>
-<canvas id="bg-canvas" aria-hidden="true"></canvas>
-<nav>
-  <div class="nav-inner">
-    <span class="logo"><span class="accent">WX</span> HUB</span>
-    <span class="nav-time">当前时间 <b id="nav-clock">--:--:--</b></span>
-  </div>
-</nav>
+
+<div id="loader"><div class="lg"><b>WX</b> HUB</div><div class="bar"><i id="loader-fill"></i></div></div>
+
+<div class="ambient" aria-hidden="true"><i class="a1"></i><i class="a2"></i></div>
+
+<header class="hero">
+  <div class="kicker">FREE FOREVER · 永久免费版</div>
+  <h1>
+    <span class="row"><span class="hollow">NO PAYWALL.</span></span>
+    <span class="row"><span>不收<span class="grad">一分钱</span></span></span>
+  </h1>
+  <p class="sub">全网最丝滑 ROBLOX 免费脚本 · 通用脚本 + 81 个专属服务器 + 内置脚本库<br>向下滑动，看它如何一步步展开 →</p>
+</header>
+
 <main>
-  <span class="badge"><span class="pulse"></span>100% FREE · 永久免费</span>
-  <div class="app-banner">
-    <div class="app-banner-title"><span class="live"></span>📢 官方公告 · 新软件上线</div>
-    <p>全新 <b>「WX HUB 官方软件」</b>现已上线！其他软件已全部<b>合并</b>进官方软件，一个软件使用全部功能。<span class="del">请立即删除 / 卸载之前安装的所有旧版单独软件，以免冲突！</span></p>
-    <a class="btn-download" href="https://upload.app/download/wx-hub/com.lmwd.nt1/ac5702e6f8ed13d0980c31cd81aae168c9d599111546d4a394de3c3db35e4a04" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>下载 WX HUB 官方软件</a>
+
+<section class="h-section" id="h-section" aria-label="核心特性横向叙事">
+  <div class="h-track" id="h-track">
+
+    
+    <article class="h-panel panel-free">
+      <div class="p-bg"></div>
+      <div class="p-index">PANEL <b>01</b> / 05 — MANIFESTO</div>
+      <div class="p-content">
+        <span class="p-tag">宣言</span>
+        <h2 class="p-title">免费<br><span class="grad">不是噱头</span></h2>
+        <p class="p-desc">移除一切付费墙：无卡密、无内购、无广告。<b>复制链接即可使用全部功能</b>，后续更新永久免费。唯一的规矩——禁止二改与倒卖。</p>
+      </div>
+    </article>
+
+    
+    <article class="h-panel panel-games">
+      <div class="p-bg"></div>
+      <div class="p-index">PANEL <b>02</b> / 05 — 81 GAMES</div>
+      <div class="p-content">
+        <span class="p-tag">覆盖</span>
+        <h2 class="p-title"><span class="hollow">81</span> 个服务器<br>专属适配</h2>
+        <p class="p-desc">热门全覆盖，持续上新。新服务器失效平均 <b>2 小时</b>内热修复。</p>
+        <div class="game-grid">
+          <span class="game-chip hot">力量传奇</span><span class="game-chip hot">忍者传奇</span>
+          <span class="game-chip hot">Doors</span><span class="game-chip hot">死铁轨</span>
+          <span class="game-chip hot">暴力区</span><span class="game-chip hot">狙击竞技场</span>
+          <span class="game-chip hot">冰冷的黄昏</span><span class="game-chip">速度传奇</span>
+          <span class="game-chip">伐木大亨2</span><span class="game-chip">俄亥俄州</span>
+          <span class="game-chip">造船寻宝</span><span class="game-chip">自然灾害</span>
+          <span class="game-chip">监狱人生</span><span class="game-chip">战斗砖块</span>
+          <span class="game-chip">模仿者</span><span class="game-chip">泰坦钓鱼</span>
+        </div>
+        <div class="game-more">…等 81 个 · 进群 959952398 许愿新游戏</div>
+      </div>
+    </article>
+
+    
+    <article class="h-panel">
+      <div class="p-bg"></div>
+      <div class="p-index">PANEL <b>03</b> / 05 — UNIVERSAL + LIBRARY</div>
+      <div class="p-content">
+        <span class="p-tag">能力</span>
+        <h2 class="p-title">通用脚本<br><span class="grad">一站搞定所有</span></h2>
+        <p class="p-desc">不止 81 个专属服务器——通用模式<b>任何游戏都能注入</b>。</p>
+        <div class="feat-row">
+          <div class="feat-card"><h3>◈ 通用脚本 · 全游戏可用</h3><p>飞天、穿墙、透视、加速、无敌等常用功能全游戏通用，冷门游戏照样爽。</p></div>
+          <div class="feat-card"><h3>◈ 内置脚本库 · 执行一次随便挑</h3><p>主脚本内置海量脚本，执行后在菜单里直接挑选加载其他脚本，再也不用到处找链接。</p></div>
+        </div>
+      </div>
+    </article>
+
+    
+    <article class="h-panel">
+      <div class="p-bg"></div>
+      <div class="p-index">PANEL <b>04</b> / 08 — COMPARISON</div>
+      <div class="p-content">
+        <span class="p-tag">底气</span>
+        <h2 class="p-title">正面<span class="grad">硬刚</span></h2>
+        <div class="cmp-table">
+          <div class="cmp-row head"><div>维度</div><div>WX HUB</div><div>其他免费</div><div>其他付费</div></div>
+          <div class="cmp-row"><div>稳定奔放</div><div class="yes">✓</div><div class="no">✗</div><div class="part">部分</div></div>
+          <div class="cmp-row"><div>服务器数量</div><div class="yes">81 个</div><div>3-5 个</div><div>10-20 个</div></div>
+          <div class="cmp-row"><div>热修复速度</div><div class="yes">平均 2h</div><div class="no">随缘</div><div class="part">看店家</div></div>
+          <div class="cmp-row"><div>永久免费</div><div class="yes">✓</div><div class="part">暗藏捐赠</div><div class="no">月卡/年卡</div></div>
+          <div class="cmp-row"><div>无广告无暗门</div><div class="yes">✓</div><div class="no">✗</div><div class="part">部分</div></div>
+          <div class="cmp-row"><div>专属客服</div><div class="yes">✓ 一对一</div><div class="no">✗</div><div class="part">部分</div></div>
+        </div>
+      </div>
+    </article>
+
+    
+    <article class="h-panel">
+      <div class="p-bg"></div>
+      <div class="p-index">PANEL <b>05</b> / 08 — REVIEWS</div>
+      <div class="p-content">
+        <span class="p-tag">口碑</span>
+        <h2 class="p-title">玩家<span class="hollow">怎么说</span></h2>
+        <div class="review-row">
+          <div class="review-card"><q>免费能用到 81 个服务器的脚本，还要啥自行车。力量传奇挂了一周啥事没有，更新也快，群里一喊客服就回。</q><div class="who"><span class="av">夜</span><div><b>夜枭</b><span>免费版用户</span></div><span class="stars">★★★★★</span></div></div>
+          <div class="review-card"><q>电脑手机平板全安排上了，复制链接就能用。Doors 刷实体、透视、夜视全都有，零元购爽到了。</q><div class="who"><span class="av">白</span><div><b>白给少年</b><span>免费版用户 · 多设备</span></div><span class="stars">★★★★★</span></div></div>
+          <div class="review-card"><q>第一次用脚本不懂操作，客服手把手教了二十分钟，从下载到注入全搞定。死铁轨挂一晚稳得很。</q><div class="who"><span class="av">猫</span><div><b>猫南北</b><span>免费版用户</span></div><span class="stars">★★★★★</span></div></div>
+        </div>
+      </div>
+    </article>
+
+    
+    <article class="h-panel">
+      <div class="p-bg"></div>
+      <div class="p-index">PANEL <b>06</b> / 08 — GET STARTED</div>
+      <div class="p-content">
+        <span class="p-tag">开冲</span>
+        <h2 class="p-title">复制链接<br><span class="hollow">即刻开冲</span></h2>
+        <p class="p-desc">粘贴到你的 ROBLOX 执行器中运行。软件版内置脚本大全，<b>一键复制任意脚本执行链接</b>。</p>
+        <div class="exec-box" id="exec-code">loadstring(game:HttpGet("https://pastefy.app/5CJTgyKM/raw"))()</div>
+        <div class="btn-row">
+          <button class="btn btn-solid" id="btn-copy" type="button">⧉ 复制执行链接</button>
+          <a class="btn btn-ghost" href="https://upload.app/download/wx-hub/com.lmwd.nt1/ac5702e6f8ed13d0980c31cd81aae168c9d599111546d4a394de3c3db35e4a04" target="_blank" rel="noopener">↓ 下载官方软件</a>
+        </div>
+      </div>
+    </article>
+
+    
+    <article class="h-panel panel-custom">
+      <div class="p-bg"></div>
+      <div class="p-index">PANEL <b>07</b> / 08 — CUSTOM MADE</div>
+      <div class="p-content">
+        <span class="p-tag">马桶塞定制脚本</span>
+        <h2 class="p-title">别人没有的<br><span class="grad">给你做</span></h2>
+        <p class="p-desc">特定服务器专属适配、私人订制 UI、自定义功能菜单。<b>只属于你的版本</b>，不外传不公开。说明需求 → 报价 → 交付，全程一对一。</p>
+        <div class="qq-line"><span class="lab">CUSTOM QQ</span><span class="num">1969727442</span></div>
+        <div class="btn-row">
+          <a class="btn btn-solid" href="http://wpa.qq.com/msgrd?v=3&uin=1969727442&site=qq&menu=yes" target="_blank" rel="noopener">✎ 加 QQ 咨询定制</a>
+          <a class="btn btn-ghost" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=cQzlxE4RWwLqF68hA51A2WyRSBaCq0D1" target="_blank" rel="noopener">加入 QQ 群 959952398</a>
+        </div>
+      </div>
+    </article>
+
   </div>
-  <h1>尽情期待 <span class="hl" id="hl-text">WX HUB 免费版</span></h1>
-  <p class="subtitle">本次更新，我们将打破付费墙：脚本正式 <b>公开 · 永久免费</b>！<br>无需付费即可使用全部功能❗❗禁止二改 / 倒卖，违者死全家❗❗<br>将于 <b>12月12日（星期六）下午 5:30</b> 准时免费发布 · 倒计时已根据你所在地当地时间自动校准</p>
-  <div class="countdown" id="countdown">
-    <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-label">天 Days</span></div>
-    <span class="cd-sep">:</span>
-    <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-label">时 Hours</span></div>
-    <span class="cd-sep">:</span>
-    <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-label">分 Mins</span></div>
-    <span class="cd-sep">:</span>
-    <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-label">秒 Secs</span></div>
+    
+    <article class="h-panel panel-free">
+      <div class="p-bg"></div>
+      <div class="p-index">PANEL <b>08</b> / 08 — FINALE</div>
+      <div class="p-content">
+        <span class="p-tag">这就是 WX HUB</span>
+        <h2 class="p-title">下滑到底<br><span class="grad">正是开冲时</span></h2>
+        <div class="finale-nums">
+          <div class="fn"><div class="n">81</div><div class="l">服务器</div></div>
+          <div class="fn"><div class="n"><em>0</em> 元</div><div class="l">永久免费</div></div>
+          <div class="fn"><div class="n">24<em>/7</em></div><div class="l">热修复</div></div>
+          <div class="fn"><div class="n">2<em>h</em></div><div class="l">平均修复</div></div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-solid" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=cQzlxE4RWwLqF68hA51A2WyRSBaCq0D1" target="_blank" rel="noopener">加入 QQ 群 959952398</a>
+        </div>
+      </div>
+    </article>
+
+  
+  <div class="h-ui">
+    <div class="h-progress"><i id="h-prog-fill"></i></div>
+    <div class="h-counter"><b id="h-cur">01</b> / 08</div>
+    <div class="h-dots" id="h-dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="h-hint" id="h-hint">继续下滑</div>
   </div>
-  <div class="target">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    目标时间：<b id="target-text">2026年12月12日 星期六 17:30</b>
-  </div>
-  <div class="status" id="net-status"><span class="dot"></span><span id="net-status-text">正在联网校准时间…</span></div>
-  <div class="progress">
-    <div class="progress-label"><span>等待进度</span><span id="progress-pct">0%</span></div>
-    <div class="progress-bar"><i id="progress-fill"></i></div>
-  </div>
-  <div class="btn-row">
-    <a class="btn-primary" style="background:#16a34a;box-shadow:0 10px 15px -3px rgba(22,163,74,.35)" href="https://upload.app/download/wx-hub/com.lmwd.nt1/ac5702e6f8ed13d0980c31cd81aae168c9d599111546d4a394de3c3db35e4a04" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>官方软件下载</a>
-    <a class="btn-primary" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=cQzlxE4RWwLqF68hA51A2WyRSBaCq0D1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>加入 QQ 群蹲首发</a>
-    <a class="btn-ghost locked" id="exec-btn" href="#" title="倒计时结束后解锁"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="exec-btn-text">执行链接 · 未解锁</span></a>
-  </div>
-</main>
-<footer>© 2026 <b>WX</b> HUB · 永久免费 · 不开源 · QQ 群：959952398 · 客服：1969727442</footer>
-<div class="modal-overlay" id="exec-modal">
-  <div class="modal-box">
-    <button class="modal-x" id="modal-x" aria-label="关闭">✕</button>
-    <div class="modal-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>WX HUB · 执行链接</div>
-    <div class="modal-desc">复制以下代码，粘贴到 Roblox 执行器中运行</div>
-    <div class="modal-link-box" id="modal-link-text"></div>
-    <div class="modal-actions">
-      <button class="modal-copy-btn" id="modal-copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span id="modal-copy-text">复制链接</span></button>
-      <button class="modal-close-btn" id="modal-close-btn">关闭</button>
+
+  
+  <div class="model-wrap" id="model-wrap">
+    <div class="model">
+      <div class="ring r2"></div>
+      <div class="ring r1"></div>
+      <div class="core"></div>
+      <div class="sweep"></div>
+      <div class="orb"></div>
     </div>
   </div>
+</section>
+
+<section class="exec-sec" aria-label="复制执行链接">
+  <div class="k">COPY &amp; GO</div>
+  <h2>一键复制 · <em>即刻开冲</em></h2>
+  <div class="exec-big" id="exec-big">loadstring(game:HttpGet("https://pastefy.app/5CJTgyKM/raw"))()</div>
+  <button class="btn btn-solid btn-xl" id="btn-copy-xl" type="button">⧉ 复制执行链接</button>
+  <p class="exec-tip">粘贴到你的 ROBLOX 执行器中运行<br>永久免费 · 通用脚本 + 81 个专属服务器 + 内置脚本库</p>
+</section>
+
+<section class="price-sec" aria-label="定制脚本价格表">
+  <div class="k">CUSTOM PRICE</div>
+  <h2>马桶塞定制 · 价格表</h2>
+  <img src="定制脚本价格表.jpg" alt="定制脚本价格表与说明" loading="lazy" onclick="window.open(this.src,'_blank')" />
+  <p class="tip">服务流程 · 交付规则 · 反作弊难度与功能报价 全在图里 · 看完再下单<br>价格与规则以双方最终确认为准</p>
+  <div class="btn-row" style="justify-content:center">
+    <a class="btn btn-solid" href="http://wpa.qq.com/msgrd?v=3&uin=1969727442&site=qq&menu=yes" target="_blank" rel="noopener">✎ 加 QQ 1969727442 咨询定制</a>
+  </div>
+</section>
+
+<section class="big-quote2">
+  <span class="line hollow">SCROLL BACK</span>
+  <span class="line">回到<span class="grad">竖向世界</span></span>
+</section>
+
+<section class="faq-wrap" aria-label="常见问答">
+  <details><summary>WX HUB 真的完全免费吗？</summary><div class="a">是。无卡密、无付费墙、无内购，复制执行链接即可使用全部功能。唯一要求：<b>禁止二改 / 倒卖</b>。</div></details>
+  <details><summary>只有 81 个服务器能用吗？</summary><div class="a">不是。除专属适配外，<b>通用脚本模式</b>任何游戏都能注入：飞天、穿墙、透视、加速等全游戏通用。主脚本还内置脚本库，执行后直接挑选加载其他脚本。</div></details>
+  <details><summary>怎么使用？</summary><div class="a">在面板 06 一键复制执行链接，粘贴到你的 ROBLOX 执行器运行即可。也可以下载官方软件，内置脚本大全一键复制任意脚本链接。</div></details>
+  <details><summary>游戏更新后脚本失效怎么办？</summary><div class="a">游戏大更后可能短暂失效，我们承诺<b>平均 2 小时内热修复</b>，QQ 群 959952398 第一时间发公告。</div></details>
+  <details><summary>不会注入 / 报错怎么办？</summary><div class="a">进群看置顶注入教程，或加客服 QQ 1969727442 一对一包教包会。</div></details>
+  <details><summary>想要定制专属功能？</summary><div class="a">找<b>马桶塞定制脚本</b>：特定服务器专属适配、私人订制 UI、自定义功能菜单。加 QQ 1969727442，备注"定制"即可咨询。</div></details>
+</section>
+
+<section class="afterword">
+  <div class="sec-kicker">CHANGELOG</div>
+  <h2>更新日志</h2>
+  <div class="tl">
+    <div class="tl-item"><div class="t">2026-12-12 · v1.2.0 · 最新</div><h3>全面免费化发布</h3><p>彻底移除付费墙，执行链接永久公开；新增服务器「艾莉」，支持总数达 81 个。</p></div>
+    <div class="tl-item"><div class="t">2026-12-05 · v1.1.0</div><h3>内置脚本库上线</h3><p>执行主脚本后可直接挑选加载其他脚本；软件版同步内置脚本大全。</p></div>
+    <div class="tl-item"><div class="t">2026-11-22 · v1.0.5</div><h3>通用脚本模式</h3><p>飞天、穿墙、透视、加速等常用功能全游戏通用。</p></div>
+    <div class="tl-item"><div class="t">2026-11-08 · v1.0.0</div><h3>首个版本发布</h3><p>首发 60+ 服务器适配，冰冷的黄昏为国内首个适配。</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>© 2026 <b>WX</b> HUB · 永久免费 · 不开源</span>
+  <span>QQ 群 959952398 · 客服 1969727442</span>
+</footer>
+
+<div id="mp" title="点击播放/暂停">
+  <div class="disc"></div>
+  <div class="mi"><b id="mp-name">加载中…</b><span>网易云音乐</span></div>
+  <button id="mp-btn" aria-label="播放/暂停"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
 </div>
-<div class="modal-toast" id="modal-toast">✅ 已复制到剪贴板</div>
+<div id="toast">✓ 执行链接已复制</div>
+
 <script>
 
-async function fetchServerTime(){
-  try {
-    const r = await fetch("https://worldtimeapi.org/api/timezone/Asia/Shanghai", {cache:"no-store"});
-    if (r.ok){
-      const d = await r.json();
-      return new Date(d.utc_datetime).getTime();
+gsap.registerPlugin(ScrollTrigger);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (REDUCED) document.body.classList.add("reduced");
+
+window.addEventListener("load", () => {
+  const fill = document.getElementById("loader-fill");
+  requestAnimationFrame(() => { fill.style.width = "100%"; });
+  setTimeout(() => {
+    document.getElementById("loader").classList.add("done");
+    if (!REDUCED) {
+      gsap.timeline()
+        .to(".hero h1 .row span", { y: 0, duration: 1.1, ease: "power4.out", stagger: .12 })
+        .to(".hero .kicker", { opacity: 1, duration: .8 }, "-=.6")
+        .to(".hero .sub", { opacity: 1, duration: .8 }, "-=.5");
     }
-  } catch(e){}
-  try {
-    const r = await fetch("https://worldtimeapi.org/api/ip", {cache:"no-store"});
-    if (r.ok){ const d = await r.json(); return new Date(d.utc_datetime).getTime(); }
-  } catch(e){}
-  try {
-    const r = await fetch("https://acs.aliyun.com/h/142895aa31ba77b21e569ea2a05e4a3d-6c5b54d0b9", {cache:"no-store", mode:"no-cors"});
-    const dateHeader = r.headers.get("Date");
-    if (dateHeader) return new Date(dateHeader).getTime();
-  } catch(e){}
-  try {
-    const r = await fetch("https://www.baidu.com", {cache:"no-store", mode:"no-cors"});
-    const dateHeader = r.headers.get("Date");
-    if (dateHeader) return new Date(dateHeader).getTime();
-  } catch(e){}
-  return null;
-}
-
-function getNextSaturday1730(){
-  const now = new Date();
-  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 17, 30, 0, 0);
-  let add = (6 - now.getDay() + 7) % 7;
-  if (add === 0 && now >= t) add = 7;
-  if (add === 0 && now <  t) add = 0;
-  t.setDate(t.getDate() + add);
-  return t;
-}
-const TARGET = getNextSaturday1730();
-
-let clockOffset = 0;
-const netStatus = document.getElementById("net-status");
-const netText = document.getElementById("net-status-text");
-const navClock = document.getElementById("nav-clock");
-const targetText = document.getElementById("target-text");
-
-const wk = ["日","一","二","三","四","五","六"];
-targetText.textContent = TARGET.getFullYear() + "年" + (TARGET.getMonth()+1) + "月" + TARGET.getDate() + "日 星期" + wk[TARGET.getDay()] + " 17:30";
-
-function nowMs(){ return Date.now() + clockOffset; }
-function pad(n){ return String(n).padStart(2,"0"); }
-
-const elD = document.getElementById("cd-days"),
-      elH = document.getElementById("cd-hours"),
-      elM = document.getElementById("cd-mins"),
-      elS = document.getElementById("cd-secs"),
-      pFill = document.getElementById("progress-fill"),
-      pPct = document.getElementById("progress-pct");
-let lastSec = -1;
-function setNum(el, v){
-  if (el.textContent !== v){
-    el.textContent = v;
-    el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
-  }
-}
-const WEEK_MS = 7 * 24 * 3600 * 1000;
-function tick(){
-  const now = nowMs();
-  navClock.textContent = pad(new Date(now).getHours()) + ":" + pad(new Date(now).getMinutes()) + ":" + pad(new Date(now).getSeconds());
-  let diff = TARGET.getTime() - now;
-  if (diff <= 0){
-    setNum(elD,"00"); setNum(elH,"00"); setNum(elM,"00"); setNum(elS,"00");
-    unlockExecBtn();
-    document.getElementById("hl-text").textContent = "WX HUB · 正式发布！";
-    document.querySelector(".badge").innerHTML = '<span class="pulse"></span>FREE NOW · 永久免费';
-    document.title = "WX HUB · 已正式发布！";
-    pFill.style.width = "100%"; pPct.textContent = "100%";
-    return;
-  }
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor(diff % 86400000 / 3600000);
-  const m = Math.floor(diff % 3600000 / 60000);
-  const s = Math.floor(diff % 60000 / 1000);
-  setNum(elD, pad(d)); setNum(elH, pad(h)); setNum(elM, pad(m));
-  if (s !== lastSec){ setNum(elS, pad(s)); lastSec = s; }
-  const pct = Math.min(99, Math.max(0, Math.round((1 - diff / WEEK_MS) * 100)));
-  pFill.style.width = pct + "%"; pPct.textContent = pct + "%";
-}
-setInterval(tick, 250); tick();
-
-const execBtn = document.getElementById("exec-btn");
-const execText = document.getElementById("exec-btn-text");
-let execUnlocked = false;
-function unlockExecBtn(){
-  if (execUnlocked) return;
-  execUnlocked = true;
-  execBtn.classList.remove("locked");
-  execBtn.classList.add("unlocked");
-  execText.textContent = "执行链接 · 已解锁";
-  execBtn.title = "执行链接已解锁";
-}
-const EXEC_LINK = `--WX HUB脚本正式发布
---目标成为国内第一免费脚本
---二改 / 倒卖的人死全家
-loadstring(game:HttpGet("https://pastefy.app/5CJTgyKM/raw"))()
---以上可全部复制。`;
-execBtn.addEventListener("click", function(e){
-  if (!execUnlocked){
-    e.preventDefault();
-    execBtn.classList.remove("shake"); void execBtn.offsetWidth; execBtn.classList.add("shake");
-    execText.textContent = "还未解锁，等倒计时结束～";
-    setTimeout(function(){ if(!execUnlocked) execText.textContent = "执行链接 · 未解锁"; }, 1500);
-  } else {
-    e.preventDefault();
-    openExecModal();
-  }
+  }, REDUCED ? 200 : 1100);
 });
-function fallbackCopy(text){
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.style.position = "fixed"; ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.select();
-  try { document.execCommand("copy"); } catch(e){}
-  document.body.removeChild(ta);
-}
 
-(async () => {
-  const server = await fetchServerTime();
-  if (server !== null){
-    clockOffset = server - Date.now();
-    netStatus.classList.add("on");
-    netText.textContent = "已联网校准时间（标准时间源）· 误差已修正 " + Math.abs(clockOffset) + " ms";
-  } else {
-    netStatus.classList.add("on");
-    netText.textContent = "网络校准不可用，正在使用本地时间（可能影响精度）";
-  }
-  tick();
-})();
+const track = document.getElementById("h-track");
+const panels = gsap.utils.toArray(".h-panel");
+const total = panels.length;
+const getDist = () => track.scrollWidth - window.innerWidth;
 
+let hTween = null;
 
+if (!REDUCED) {
+  
+  hTween = gsap.to(track, {
+    x: () => -getDist(),
+    ease: "none",
+    scrollTrigger: {
+      trigger: "#h-section",
+      start: "top top",
+      end: () => "+=" + getDist(),
+      pin: true,             
+      scrub: 1.4,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: onHUpdate
+    }
+  });
 
-(function(){
-  const audio = document.getElementById("bg-music");
-  const player = document.getElementById("music-player");
-  const btn = document.getElementById("music-toggle");
-  const iconPlay = document.getElementById("music-icon-play");
-  const iconPause = document.getElementById("music-icon-pause");
-  const muteHint = document.getElementById("music-mute-hint");
-  const SONG_ID = "3454362546";
-  const MUSIC_SOURCES = [
-    "https://music.163.com/song/media/outer/url?id=" + SONG_ID + ".mp3",
-    "https://api.injahow.cn/meting/?type=url&id=" + SONG_ID,
-    SONG_ID + ".mp3"
-  ];
-  let srcIdx = 0;
-
-  let userPaused = false;
-  let autoplayBlocked = false;
-  let audioReady = false;
-
-  function refreshIcon(){
-    const playing = !audio.paused;
-    player.classList.toggle("playing", playing);
-    iconPlay.style.display = playing ? "none" : "block";
-    iconPause.style.display = playing ? "block" : "none";
-
-    muteHint.classList.toggle("hidden", !(playing && audio.muted));
-  }
-
-  function playUnmuted(){
-    audio.muted = false;
-    return audio.play().then(() => {
-      autoplayBlocked = false;
-      refreshIcon();
+  
+  panels.forEach((p) => {
+    gsap.fromTo(p.querySelector(".p-bg"), { x: 90 }, {
+      x: -90, ease: "none",
+      scrollTrigger: { trigger: p, containerAnimation: hTween, start: "left right", end: "right left", scrub: true }
     });
-  }
-
-  function playMutedFallback(){
-    audio.muted = true;
-    return audio.play().then(() => {
-      autoplayBlocked = true;
-      refreshIcon();
-    }).catch(() => {});
-  }
-
-  function attemptAutoplay(){
-    playUnmuted().catch(() => {
-      playMutedFallback();
+    gsap.fromTo(p.querySelector(".p-content"), { x: 70, opacity: .25 }, {
+      x: -70, opacity: 1, ease: "none",
+      scrollTrigger: { trigger: p, containerAnimation: hTween, start: "left right", end: "center center", scrub: true }
     });
-  }
+    gsap.fromTo(p.querySelector(".p-index"), { opacity: 0 }, {
+      opacity: 1,
+      scrollTrigger: { trigger: p, containerAnimation: hTween, start: "left 60%", end: "left 30%", scrub: true }
+    });
+  });
 
-  audio.addEventListener("error", () => {
-    if (srcIdx < MUSIC_SOURCES.length - 1){
-      srcIdx++;
-      audio.src = MUSIC_SOURCES[srcIdx];
-      if (!userPaused) attemptAutoplay();
+  
+  panels.forEach((p) => {
+    const els = p.querySelectorAll(".p-tag,.p-title,.p-desc,.game-grid,.feat-row,.exec-box,.btn-row,.qq-line,.game-more");
+    gsap.fromTo(els, { y: 46, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: .07,
+      scrollTrigger: { trigger: p, containerAnimation: hTween, start: "left 62%", toggleActions: "play none none reverse" }
+    });
+  });
+
+  
+  gsap.fromTo("#model-wrap", { xPercent: -50, yPercent: -50, scale: .82 }, {
+    scale: 1.18, ease: "none",
+    scrollTrigger: {
+      trigger: "#h-section", start: "top top", end: () => "+=" + getDist(),
+      scrub: 2.2
+    }
+  });
+  gsap.fromTo("#model-wrap", { x: "12vw" }, {
+    x: "-12vw", ease: "none",
+    scrollTrigger: {
+      trigger: "#h-section", start: "top top", end: () => "+=" + getDist(), scrub: 2.2
     }
   });
 
-  function onUserGesture(){
-    if (userPaused) return;
-    if (audio.paused){
-      playUnmuted().catch(() => playMutedFallback());
-    } else if (audio.muted){
-      playUnmuted().catch(() => {});
-    }
-  }
-  addEventListener("pointerdown", onUserGesture);
-  addEventListener("keydown", onUserGesture);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !userPaused && audio.paused) onUserGesture();
+  
+  gsap.to(".ambient .a1", { y: 220, ease: "none",
+    scrollTrigger: { trigger: document.body, start: "top top", end: "max", scrub: 3 } });
+  gsap.to(".ambient .a2", { y: -160, ease: "none",
+    scrollTrigger: { trigger: document.body, start: "top top", end: "max", scrub: 3 } });
+
+  
+  gsap.utils.toArray(".tl-item").forEach((it) => {
+    gsap.fromTo(it, { y: 40, opacity: 0 }, {
+      y: 0, opacity: 1, duration: .9, ease: "power3.out",
+      scrollTrigger: { trigger: it, start: "top 88%" }
+    });
   });
-
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (audio.paused){
-      userPaused = false;
-      playUnmuted().catch(() => playMutedFallback());
-    } else {
-      userPaused = true;
-      audio.pause();
-      refreshIcon();
-    }
-  });
-  player.addEventListener("click", () => btn.click());
-  audio.addEventListener("play", refreshIcon);
-  audio.addEventListener("pause", refreshIcon);
-
-  function start(){
-    if (audioReady) return;
-    audioReady = true;
-    attemptAutoplay();
-  }
-  if (audio.readyState >= 2) start();
-  else audio.addEventListener("canplay", start, { once: true });
-
-  setTimeout(start, 2000);
-
-  (function loadMeta(){
-    const nameEl = document.getElementById("music-name");
-    const singerEl = document.getElementById("music-singer");
-    const coverEl = document.getElementById("music-cover");
-    fetch("https://api.injahow.cn/meting/?type=song&id=" + SONG_ID)
-      .then(r => r.json())
-      .then(d => {
-        const s = Array.isArray(d) ? d[0] : d;
-        if (!s) return;
-        if (s.name) nameEl.textContent = s.name;
-        if (s.artist) singerEl.textContent = s.artist + " · 网易云音乐";
-        if (s.pic) coverEl.src = s.pic;
-      })
-      .catch(() => { nameEl.textContent = "网易云音乐"; });
-  })();
-})();
-
-
-(function(){
-  const c = document.getElementById("bg-canvas");
-  if (!c) return;
-  const ctx = c.getContext("2d");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W, H, DPR, cx, cy, scale;
-  const mouse = { x: -9999, y: -9999 };
-  const N = 160, SPEED = .0045;
-  const stars = [];
-  function spawn(s, anywhere){
-    s.x = Math.random() * 2 - 1;
-    s.y = Math.random() * 2 - 1;
-    s.z = anywhere ? .1 + Math.random() * .9 : 1;
-    s.pz = s.z;
-    s.white = Math.random() < .2;
-    s.hue = 262 + Math.random() * 22;
-  }
-  function resize(){
-    DPR = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    c.width = W * DPR; c.height = H * DPR;
-    c.style.width = W + "px"; c.style.height = H + "px";
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    cx = W / 2; cy = H / 2;
-    scale = Math.max(W, H) * .5;
-  }
-  for (let i = 0; i < N; i++){ const s = {}; spawn(s, true); stars.push(s); }
-  addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-  addEventListener("resize", resize);
-  resize();
-  function frame(){
-    ctx.clearRect(0, 0, W, H);
-    const vx = cx + (mouse.x > -999 ? (mouse.x - cx) * .06 : 0);
-    const vy = cy + (mouse.y > -999 ? (mouse.y - cy) * .06 : 0);
-    ctx.lineCap = "round";
-    for (const p of stars){
-      p.pz = p.z;
-      p.z -= SPEED * (1.15 - p.z);
-      if (p.z <= .03){ spawn(p, false); continue; }
-      const sx = vx + (p.x / p.z) * scale * .5;
-      const sy = vy + (p.y / p.z) * scale * .5;
-      const px = vx + (p.x / p.pz) * scale * .5;
-      const py = vy + (p.y / p.pz) * scale * .5;
-      if ((sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) && p.z < .3){ spawn(p, false); continue; }
-      const depth = 1 - p.z;
-      const size = .6 + depth * 3.6;
-      const alpha = Math.min(.95, .12 + depth * .85);
-      const h = p.white ? 0 : p.hue, s = p.white ? 0 : 85;
-      ctx.strokeStyle = "hsla(" + h + "," + s + "%," + (p.white ? "88%" : "72%") + "," + (alpha * .55).toFixed(3) + ")";
-      ctx.lineWidth = size;
-      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(sx, sy); ctx.stroke();
-      ctx.fillStyle = "hsla(" + h + "," + s + "%," + (p.white ? "80%" : "80%") + "," + alpha.toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(sx, sy, Math.max(size * .6, .4), 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  if (reduced){ frame(); } else { (function loop(){ frame(); requestAnimationFrame(loop); })(); }
-})();
-
-const execModal = document.getElementById("exec-modal");
-const modalLinkText = document.getElementById("modal-link-text");
-const modalCopyBtn = document.getElementById("modal-copy-btn");
-const modalCopyText = document.getElementById("modal-copy-text");
-const modalToast = document.getElementById("modal-toast");
-modalLinkText.textContent = EXEC_LINK;
-function openExecModal(){
-  modalLinkText.textContent = EXEC_LINK;
-  execModal.classList.add("open");
 }
-function closeExecModal(){
-  execModal.classList.remove("open");
-  modalCopyText.textContent = "复制链接";
+
+const progFill = document.getElementById("h-prog-fill");
+const curNum = document.getElementById("h-cur");
+const dots = document.querySelectorAll("#h-dots i");
+const hint = document.getElementById("h-hint");
+const sweep = document.querySelector(".model .sweep");
+
+function onHUpdate(self) {
+  const p = self.progress;
+  progFill.style.width = (p * 100) + "%";
+  const idx = Math.min(total - 1, Math.floor(p * total));
+  curNum.textContent = String(idx + 1).padStart(2, "0");
+  dots.forEach((d, i) => d.classList.toggle("on", i === idx));
+  
+  hint.style.opacity = (p > .96 || p < .01) ? 0 : 1;
+  hint.childNodes[0].textContent = p > .8 ? "即将进入下一章" : "继续下滑";
+  
+  if (sweep) sweep.style.opacity = .45 + Math.min(.35, Math.abs(self.getVelocity()) / 2600);
 }
-function showToast(){
-  modalToast.classList.add("show");
-  setTimeout(function(){ modalToast.classList.remove("show"); }, 1800);
-}
-modalCopyBtn.addEventListener("click", function(){
-  const finish = function(){
-    modalCopyText.textContent = "已复制 ✅";
-    showToast();
-    setTimeout(closeExecModal, 500);
+
+const EXEC = 'loadstring(game:HttpGet("https://pastefy.app/5CJTgyKM/raw"))()';
+const toast = document.getElementById("toast");
+document.getElementById("btn-copy-xl").addEventListener("click", () => doCopy());
+document.getElementById("btn-copy").addEventListener("click", () => doCopy());
+function doCopy() {
+  const done = () => {
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2200);
+    if (!REDUCED && window.__burst) __burst(innerWidth / 2, innerHeight * .4);
   };
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(EXEC_LINK).then(finish).catch(function(){ fallbackCopy(EXEC_LINK); finish(); });
-  } else {
-    fallbackCopy(EXEC_LINK); finish();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(EXEC).then(done).catch(() => { fb(); });
+  } else { fb(); }
+  function fb() {
+    const ta = document.createElement("textarea");
+    ta.value = EXEC; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta); done();
   }
+}
+
+const MP_ID = "3439418045";
+const mpSrcs = [
+  "https://music.163.com/song/media/outer/url?id=" + MP_ID + ".mp3",
+  "https://api.injahow.cn/meting/?type=url&id=" + MP_ID
+];
+const mp = new Audio();
+mp.loop = true; mp.preload = "auto"; mp.referrerPolicy = "no-referrer";
+let mpIdx = 0, mpPausedByUser = false;
+const mpBox = document.getElementById("mp");
+const mpBtn = document.getElementById("mp-btn");
+const mpName = document.getElementById("mp-name");
+const mpIconPlay = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const mpIconPause = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>';
+function mpRefresh(){
+  const playing = !mp.paused;
+  mpBox.classList.toggle("playing", playing);
+  mpBtn.innerHTML = playing ? mpIconPause : mpIconPlay;
+}
+function mpTry(){
+  if (mpPausedByUser) return;
+  mp.muted = false;
+  mp.play().then(mpRefresh).catch(() => {
+    mp.muted = true;
+    mp.play().then(mpRefresh).catch(() => {});
+  });
+}
+mp.addEventListener("error", () => {
+  if (mpIdx < mpSrcs.length - 1){ mpIdx++; mp.src = mpSrcs[mpIdx]; mpTry(); }
 });
-document.getElementById("modal-close-btn").addEventListener("click", closeExecModal);
-document.getElementById("modal-x").addEventListener("click", closeExecModal);
-execModal.addEventListener("click", function(e){
-  if (e.target === execModal) closeExecModal();
+mp.addEventListener("play", mpRefresh);
+mp.addEventListener("pause", mpRefresh);
+function mpKick(){
+  if (mpPausedByUser) return;
+  if (mp.paused){ mpTry(); }
+  else if (mp.muted){ mp.muted = false; mpRefresh(); }
+  removeEventListener("pointerdown", mpKick);
+  removeEventListener("keydown", mpKick);
+}
+addEventListener("pointerdown", mpKick);
+addEventListener("keydown", mpKick);
+mpBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (mp.paused){ mpPausedByUser = false; mp.muted = false; mpTry(); }
+  else { mpPausedByUser = true; mp.pause(); }
 });
-addEventListener("keydown", function(e){
-  if (e.key === "Escape" && execModal.classList.contains("open")) closeExecModal();
+mpBox.addEventListener("click", () => mpBtn.click());
+mp.src = mpSrcs[0];
+mpTry();
+fetch("https://api.injahow.cn/meting/?type=song&id=" + MP_ID)
+  .then((r) => r.json())
+  .then((d) => {
+    const s = Array.isArray(d) ? d[0] : d;
+    if (s && s.name) mpName.textContent = s.name;
+  })
+  .catch(() => { mpName.textContent = "网易云音乐"; });
+(function(){
+  const cv = document.createElement("canvas");
+  cv.style.cssText = "position:fixed;inset:0;z-index:5000;pointer-events:none";
+  document.body.appendChild(cv);
+  const cx2 = cv.getContext("2d");
+  let parts = [], raf = null;
+  const COLORS = ["#a78bfa","#7c3aed","#c4b5fd","#ffd778","#50e68c","#ff3c82","#46aaff","#ffffff"];
+  function rz(){ cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener("resize", rz); rz();
+  function loop(){
+    cx2.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter((p) => p.life > 0);
+    for (const p of parts){
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .99; p.r += p.vr; p.life--;
+      cx2.save(); cx2.translate(p.x, p.y); cx2.rotate(p.r);
+      cx2.globalAlpha = Math.min(1, p.life / 40);
+      cx2.fillStyle = p.c; cx2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx2.restore();
+    }
+    if (parts.length){ raf = requestAnimationFrame(loop); } else { raf = null; cx2.clearRect(0, 0, cv.width, cv.height); }
+  }
+  window.__burst = function(x, y){
+    for (let i = 0; i < 90; i++){
+      const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 7;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, g: .24,
+        w: 5 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * Math.PI,
+        vr: (Math.random() - .5) * .3, c: COLORS[(Math.random() * COLORS.length) | 0], life: 70 + Math.random() * 40 });
+    }
+    if (!raf) loop();
+  };
+})();
+let rT;
+window.addEventListener("resize", () => {
+  clearTimeout(rT);
+  rT = setTimeout(() => ScrollTrigger.refresh(), 200);
 });
 </script>
 </body>
