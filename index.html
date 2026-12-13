@@ -243,6 +243,26 @@ footer b{color:var(--violet-l)}
   .p-index{top:4.2rem}
 }
 
+.dl-sec{position:relative;z-index:5;padding:clamp(2rem,6vh,4rem) 1.5rem clamp(4rem,10vh,7rem);max-width:64rem;margin:0 auto}
+.dl-card{position:relative;overflow:hidden;border-radius:1.6rem;border:1px solid rgba(139,92,246,.35);background:linear-gradient(160deg,rgba(22,13,44,.85),rgba(8,8,12,.92));padding:clamp(2.6rem,7vw,4.5rem) clamp(1.5rem,6vw,5rem);text-align:center}
+.dl-glow{position:absolute;top:-42%;left:50%;transform:translateX(-50%);width:75%;height:130%;background:radial-gradient(ellipse at center,rgba(124,58,237,.24),transparent 70%);pointer-events:none}
+.dl-icon{position:relative;width:5.4rem;height:5.4rem;margin:0 auto 1.8rem;border-radius:1.35rem;background:conic-gradient(from 0deg,#2a1650,#7c3aed,#2a1650,#4c1d95,#2a1650);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.55rem;letter-spacing:.05em;color:#fff;box-shadow:0 0 44px rgba(124,58,237,.45),inset 0 0 0 2px rgba(167,139,250,.4);animation:dlPulse 3.2s ease-in-out infinite}
+@keyframes dlPulse{0%,100%{box-shadow:0 0 44px rgba(124,58,237,.45),inset 0 0 0 2px rgba(167,139,250,.4)}50%{box-shadow:0 0 80px rgba(124,58,237,.75),inset 0 0 0 2px rgba(167,139,250,.75)}}
+.dl-k{position:relative;font-size:.68rem;letter-spacing:.45em;color:var(--violet-l);font-weight:700;margin-bottom:1.1rem}
+.dl-card h2{position:relative;font-size:clamp(1.9rem,5.5vw,3.3rem);font-weight:900;letter-spacing:-.02em;margin-bottom:1.2rem}
+.dl-card h2 em{font-style:normal;background:linear-gradient(90deg,var(--violet-l),#ff3c82);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dl-desc{position:relative;color:var(--dim);font-size:clamp(.82rem,1.8vw,.95rem);line-height:2;letter-spacing:.04em;margin-bottom:2rem}
+.dl-desc b{color:var(--violet-l);font-weight:600}
+.dl-stats{position:relative;display:flex;gap:clamp(1.6rem,5vw,3.6rem);justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem}
+.dl-stats .ds .n{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:900;color:#fff;font-family:ui-monospace,monospace}
+.dl-stats .ds .n em{font-style:normal;background:linear-gradient(90deg,var(--violet-l),#ff3c82);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dl-stats .ds .l{margin-top:.3rem;font-size:.62rem;letter-spacing:.28em;color:var(--dim)}
+.dl-card .btn-row{position:relative;justify-content:center}
+.dl-card .btn-solid{font-size:.98rem;height:3.4rem;padding:0 2.6rem;border-radius:.85rem}
+.dl-tip{position:relative;margin-top:1.3rem;font-size:.7rem;color:var(--dim);letter-spacing:.14em;line-height:2}
+.dl-tip b{color:var(--violet-l)}
+@media (prefers-reduced-motion:reduce){.dl-icon{animation:none}}
+
 @media (prefers-reduced-motion:reduce){
   .model .core,.model .sweep::before,.model .r1,.model .r2,.model .orb,.hero h1 .grad{animation:none}
   .h-hint::after{animation:none}
@@ -281,7 +301,6 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
 <section class="h-section" id="h-section" aria-label="核心特性横向叙事">
   <div class="h-track" id="h-track">
 
-    
     <article class="h-panel panel-free">
       <div class="p-bg"></div>
       <div class="p-index">PANEL <b>01</b> / 05 — MANIFESTO</div>
@@ -292,7 +311,6 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
       </div>
     </article>
 
-    
     <article class="h-panel panel-games">
       <div class="p-bg"></div>
       <div class="p-index">PANEL <b>02</b> / 05 — 80+ GAMES</div>
@@ -300,11 +318,9 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
         <span class="p-tag">覆盖</span>
         <h2 class="p-title"><span class="hollow">80+</span> 个服务器<br>专属适配</h2>
         <p class="p-desc">热门全覆盖，持续上新。新服务器失效平均 <b>2 小时</b>内热修复。</p>
-        
       </div>
     </article>
 
-    
     <article class="h-panel">
       <div class="p-bg"></div>
       <div class="p-index">PANEL <b>03</b> / 05 — UNIVERSAL + LIBRARY</div>
@@ -319,7 +335,6 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
       </div>
     </article>
 
-    
     <article class="h-panel">
       <div class="p-bg"></div>
       <div class="p-index">PANEL <b>04</b> / 08 — COMPARISON</div>
@@ -338,7 +353,6 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
       </div>
     </article>
 
-    
     <article class="h-panel">
       <div class="p-bg"></div>
       <div class="p-index">PANEL <b>05</b> / 08 — REVIEWS</div>
@@ -353,7 +367,6 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
       </div>
     </article>
 
-    
     <article class="h-panel">
       <div class="p-bg"></div>
       <div class="p-index">PANEL <b>06</b> / 08 — GET STARTED</div>
@@ -364,12 +377,11 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
         <div class="exec-box" id="exec-code">loadstring(game:HttpGet("https://pastefy.app/5CJTgyKM/raw"))()</div>
         <div class="btn-row">
           <button class="btn btn-solid" id="btn-copy" type="button">⧉ 复制执行链接</button>
-          <a class="btn btn-ghost" href="https://upload.app/download/wx-hub/com.lmwd.nt1/ac5702e6f8ed13d0980c31cd81aae168c9d599111546d4a394de3c3db35e4a04" target="_blank" rel="noopener">↓ 下载官方软件</a>
+          <a class="btn btn-ghost" href="https://upload.app/download/wx-hub/com.lmwd.nt1/d8000e1207654348f1b284c35cd9dbb00f5430d3c06240dea057e1d58b6ca70a/downloading" target="_blank" rel="noopener">↓ 下载官方软件</a>
         </div>
       </div>
     </article>
 
-    
     <article class="h-panel panel-custom">
       <div class="p-bg"></div>
       <div class="p-index">PANEL <b>07</b> / 08 — CUSTOM MADE</div>
@@ -386,7 +398,7 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
     </article>
 
   </div>
-    
+
     <article class="h-panel panel-free">
       <div class="p-bg"></div>
       <div class="p-index">PANEL <b>08</b> / 08 — FINALE</div>
@@ -405,7 +417,6 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
       </div>
     </article>
 
-  
   <div class="h-ui">
     <div class="h-progress"><i id="h-prog-fill"></i></div>
     <div class="h-counter"><b id="h-cur">01</b> / 08</div>
@@ -413,7 +424,6 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
     <div class="h-hint" id="h-hint">继续下滑</div>
   </div>
 
-  
   <div class="model-wrap" id="model-wrap">
     <div class="model">
       <div class="ring r2"></div>
@@ -431,6 +441,27 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
   <div class="exec-big" id="exec-big">loadstring(game:HttpGet("https://pastefy.app/5CJTgyKM/raw"))()</div>
   <button class="btn btn-solid btn-xl" id="btn-copy-xl" type="button">⧉ 复制执行链接</button>
   <p class="exec-tip">粘贴到你的 ROBLOX 执行器中运行<br>永久免费 · 通用脚本 + 80+ 个专属服务器 + 内置脚本库</p>
+</section>
+
+<section class="dl-sec" aria-label="下载官方软件">
+  <div class="dl-card">
+    <div class="dl-glow"></div>
+    <div class="dl-icon">WX</div>
+    <div class="dl-k">OFFICIAL SOFTWARE</div>
+    <h2>下载 <em>WX HUB</em> 官方软件</h2>
+    <p class="dl-desc">内置脚本大全 · <b>一键复制任意脚本执行链接</b> · 自动同步最新版本<br>完全免费 · 无广告 · 无暗门 · 电脑手机平板全平台通用</p>
+    <div class="dl-stats">
+      <div class="ds"><div class="n"><em>100%</em></div><div class="l">永久免费</div></div>
+      <div class="ds"><div class="n">一键<em>复制</em></div><div class="l">脚本链接</div></div>
+      <div class="ds"><div class="n"><em>24/7</em></div><div class="l">自动更新</div></div>
+      <div class="ds"><div class="n">android<em>平台</em></div><div class="l">设备通用</div></div>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-solid" href="https://upload.app/download/wx-hub/com.lmwd.nt1/d8000e1207654348f1b284c35cd9dbb00f5430d3c06240dea057e1d58b6ca70a/downloading" target="_blank" rel="noopener">↓ 立即下载官方软件</a>
+      <a class="btn btn-ghost" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=cQzlxE4RWwLqF68hA51A2WyRSBaCq0D1" target="_blank" rel="noopener">加入 QQ 群 959952398</a>
+    </div>
+    <p class="dl-tip">点击按钮将<b>自动跳转官方下载页</b>开始下载<br>若浏览器拦截弹窗，请复制链接到浏览器地址栏打开</p>
+  </div>
 </section>
 
 <section class="price-sec" aria-label="定制脚本价格表">
@@ -452,6 +483,7 @@ body.reduced .hero .kicker,body.reduced .hero .sub{opacity:1}
   <details><summary>WX HUB 真的完全免费吗？</summary><div class="a">是。无卡密、无付费墙、无内购，复制执行链接即可使用全部功能。唯一要求：<b>禁止二改 / 倒卖</b>。</div></details>
   <details><summary>只有 80+ 个服务器能用吗？</summary><div class="a">不是。除专属适配外，<b>通用脚本模式</b>任何游戏都能注入：飞天、穿墙、透视、加速等全游戏通用。主脚本还内置脚本库，执行后直接挑选加载其他脚本。</div></details>
   <details><summary>怎么使用？</summary><div class="a">在面板 06 一键复制执行链接，粘贴到你的 ROBLOX 执行器运行即可。也可以下载官方软件，内置脚本大全一键复制任意脚本链接。</div></details>
+  <details><summary>官方软件在哪下载？</summary><div class="a">页面中「下载 WX HUB 官方软件」区块点击<b>立即下载</b>即可跳转官方下载页，或面板 06 的「下载官方软件」按钮。软件内置脚本大全，一键复制任意脚本执行链接。</div></details>
   <details><summary>游戏更新后脚本失效怎么办？</summary><div class="a">游戏大更后可能短暂失效，我们承诺<b>平均 2 小时内热修复</b>，QQ 群 959952398 第一时间发公告。</div></details>
   <details><summary>不会注入 / 报错怎么办？</summary><div class="a">进群看置顶注入教程，或加客服 QQ 1969727442 一对一包教包会。</div></details>
   <details><summary>想要定制专属功能？</summary><div class="a">找<b>马桶塞定制脚本</b>：特定服务器专属适配、私人订制 UI、自定义功能菜单。加 QQ 1969727442，备注"定制"即可咨询。</div></details>
@@ -520,7 +552,7 @@ const getDist = () => track.scrollWidth - window.innerWidth;
 let hTween = null;
 
 if (!REDUCED) {
-  
+
   hTween = gsap.to(track, {
     x: () => -getDist(),
     ease: "none",
@@ -528,7 +560,7 @@ if (!REDUCED) {
       trigger: "#h-section",
       start: "top top",
       end: () => "+=" + getDist(),
-      pin: true,             
+      pin: true,
       scrub: 1.4,
       anticipatePin: 1,
       invalidateOnRefresh: true,
@@ -536,7 +568,6 @@ if (!REDUCED) {
     }
   });
 
-  
   panels.forEach((p) => {
     gsap.fromTo(p.querySelector(".p-bg"), { x: 90 }, {
       x: -90, ease: "none",
@@ -552,7 +583,6 @@ if (!REDUCED) {
     });
   });
 
-  
   panels.forEach((p) => {
     const els = p.querySelectorAll(".p-tag,.p-title,.p-desc,.feat-row,.exec-box,.btn-row,.qq-line");
     gsap.fromTo(els, { y: 46, opacity: 0 }, {
@@ -561,7 +591,6 @@ if (!REDUCED) {
     });
   });
 
-  
   gsap.fromTo("#model-wrap", { xPercent: -50, yPercent: -50, scale: .82 }, {
     scale: 1.18, ease: "none",
     scrollTrigger: {
@@ -576,18 +605,21 @@ if (!REDUCED) {
     }
   });
 
-  
   gsap.to(".ambient .a1", { y: 220, ease: "none",
     scrollTrigger: { trigger: document.body, start: "top top", end: "max", scrub: 3 } });
   gsap.to(".ambient .a2", { y: -160, ease: "none",
     scrollTrigger: { trigger: document.body, start: "top top", end: "max", scrub: 3 } });
 
-  
   gsap.utils.toArray(".tl-item").forEach((it) => {
     gsap.fromTo(it, { y: 40, opacity: 0 }, {
       y: 0, opacity: 1, duration: .9, ease: "power3.out",
       scrollTrigger: { trigger: it, start: "top 88%" }
     });
+  });
+
+  gsap.fromTo(".dl-card", { y: 70, opacity: 0 }, {
+    y: 0, opacity: 1, duration: 1.1, ease: "power3.out",
+    scrollTrigger: { trigger: ".dl-sec", start: "top 82%" }
   });
 }
 
@@ -603,10 +635,8 @@ function onHUpdate(self) {
   const idx = Math.min(total - 1, Math.floor(p * total));
   curNum.textContent = String(idx + 1).padStart(2, "0");
   dots.forEach((d, i) => d.classList.toggle("on", i === idx));
-  
   hint.style.opacity = (p > .96 || p < .01) ? 0 : 1;
   hint.childNodes[0].textContent = p > .8 ? "即将进入下一章" : "继续下滑";
-  
   if (sweep) sweep.style.opacity = .45 + Math.min(.35, Math.abs(self.getVelocity()) / 2600);
 }
 
