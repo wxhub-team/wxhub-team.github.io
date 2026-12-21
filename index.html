@@ -304,6 +304,14 @@ body.stacked .h-ui,body.reduced .h-ui{display:none}
 body.stacked .model-wrap,body.reduced .model-wrap{display:none}
 body.stacked .hero h1 .row span,body.reduced .hero h1 .row span{transform:none}
 body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,body.reduced .hero .sub{opacity:1}
+
+.vpn-notice{position:fixed;top:.9rem;left:50%;transform:translateX(-50%);z-index:700;display:flex;align-items:center;gap:.5rem;background:rgba(16,11,30,.92);border:1px solid rgba(139,92,246,.5);color:#c4b5fd;font-size:.68rem;font-weight:600;letter-spacing:.12em;padding:.5rem 1.2rem;border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px rgba(139,92,246,.18);pointer-events:none;white-space:nowrap}
+.vpn-notice::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:var(--violet-l);box-shadow:0 0 10px var(--violet-glow);animation:gatePulse 2s ease-in-out infinite}
+.vpn-hint{margin-top:1rem;font-size:.7rem;color:var(--violet-l);letter-spacing:.14em;display:flex;align-items:center;gap:.5rem}
+.vpn-hint::before{content:"🚀"}
+@media (prefers-reduced-motion:reduce){.vpn-notice::before{animation:none}}
+@media (max-width:768px){.vpn-notice{font-size:.6rem;padding:.4rem .9rem;max-width:92vw}}
+
 </style>
 </head>
 <body>
@@ -315,6 +323,7 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
 </div>
 <div id="loader"><div class="lg"><b>WX</b> HUB</div><div class="bar"><i id="loader-fill"></i></div></div>
 
+<div class="vpn-notice">开启 VPN 下载速度更快</div>
 <div class="ambient" aria-hidden="true"><i class="a1"></i><i class="a2"></i></div>
 
 <header class="hero">
@@ -407,8 +416,9 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
         <div class="exec-box" id="exec-code">loadstring(game:HttpGet("https://pastefy.app/5CJTgyKM/raw"))()</div>
         <div class="btn-row">
           <button class="btn btn-solid" id="btn-copy" type="button">⧉ 复制执行链接</button>
-          <a class="btn btn-ghost" href="https://upload.app/download/wx-hub/com.lmwd.nt1/d8000e1207654348f1b284c35cd9dbb00f5430d3c06240dea057e1d58b6ca70a/downloading" target="_blank" rel="noopener">↓ 下载官方软件</a>
+          <a class="btn btn-ghost" href="https://upload.app/download/wx-hub/com.lmwd.nt1/3200412805c07cacf4b3c5843c7e1665be4d2c9c50d34842d8392d38b5320a39/downloading" target="_blank" rel="noopener">↓ 下载官方软件</a>
         </div>
+        <div class="vpn-hint">开启 VPN 下载速度更快</div>
       </div>
     </article>
 
@@ -487,9 +497,10 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
       <div class="ds"><div class="n">android<em>平台</em></div><div class="l">设备通用</div></div>
     </div>
     <div class="btn-row">
-      <a class="btn btn-solid" href="https://upload.app/download/wx-hub/com.lmwd.nt1/d8000e1207654348f1b284c35cd9dbb00f5430d3c06240dea057e1d58b6ca70a/downloading" target="_blank" rel="noopener">↓ 立即下载官方软件</a>
+      <a class="btn btn-solid" href="https://upload.app/download/wx-hub/com.lmwd.nt1/3200412805c07cacf4b3c5843c7e1665be4d2c9c50d34842d8392d38b5320a39/downloading" target="_blank" rel="noopener">↓ 立即下载官方软件</a>
       <a class="btn btn-ghost" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=cQzlxE4RWwLqF68hA51A2WyRSBaCq0D1" target="_blank" rel="noopener">加入 QQ 群 959952398</a>
     </div>
+    <div class="vpn-hint" style="justify-content:center">开启 VPN 下载速度更快</div>
     <p class="dl-tip">点击按钮将<b>自动跳转官方下载页</b>开始下载<br>若浏览器拦截弹窗，请复制链接到浏览器地址栏打开</p>
   </div>
 </section>
