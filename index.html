@@ -20,6 +20,7 @@
   --violet-glow:rgba(139,92,246,.45);
   --line:rgba(139,92,246,.22);
   --dc:#5865f2;
+  --tg:#2aabee;
   --serif:"Helvetica Neue",Helvetica,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -320,7 +321,15 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
 @media (prefers-reduced-motion:reduce){.vpn-notice::before{animation:none}}
 @media (max-width:768px){.vpn-notice{font-size:.6rem;padding:.4rem .9rem;max-width:92vw}.dc-notice{font-size:.6rem;padding:.4rem .45rem .4rem .85rem;gap:.45rem}.dc-notice .dc-go{font-size:.56rem;padding:.24rem .65rem}}
 
-.dc-sec{padding-top:0}
+.tg-notice{border-color:rgba(42,171,238,.6);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(42,171,238,.32)}
+.tg-notice:hover{border-color:rgba(124,208,255,.9);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 30px rgba(42,171,238,.55)}
+.tg-notice .tg-dot{width:.45rem;height:.45rem;border-radius:50%;background:#7cd0ff;box-shadow:0 0 10px var(--tg);animation:gatePulse 2s ease-in-out infinite;flex-shrink:0}
+.tg-notice em{color:#8fd6ff}
+.tg-notice .tg-go{flex-shrink:0;background:linear-gradient(135deg,#2aabee,#7c3aed);color:#fff;border-radius:999px;padding:.28rem .8rem;font-size:.62rem;letter-spacing:.08em}
+@media (prefers-reduced-motion:reduce){.tg-notice .tg-dot{animation:none}}
+@media (max-width:768px){.tg-notice{font-size:.6rem;padding:.4rem .45rem .4rem .85rem;gap:.45rem}.tg-notice .tg-go{font-size:.56rem;padding:.24rem .65rem}}
+
+.dc-sec{padding-top:clamp(2rem,6vh,4rem)}
 .dc-card{border-color:rgba(88,101,242,.42);background:linear-gradient(160deg,rgba(24,22,58,.86),rgba(8,8,12,.93))}
 .dc-card .dl-glow{background:radial-gradient(ellipse at center,rgba(88,101,242,.26),transparent 70%)}
 .dc-card .dl-k{color:#a5b4fc}
@@ -334,6 +343,20 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
 .dc-tagline::before{content:"";width:.4rem;height:.4rem;border-radius:50%;background:#8b9dff;box-shadow:0 0 10px var(--dc)}
 @media (prefers-reduced-motion:reduce){.dc-card .dl-icon,.dc-notice .dc-dot{animation:none}}
 
+.tg-sec{padding-top:0}
+.tg-card{border-color:rgba(42,171,238,.42);background:linear-gradient(160deg,rgba(10,26,44,.86),rgba(8,8,12,.93))}
+.tg-card .dl-glow{background:radial-gradient(ellipse at center,rgba(42,171,238,.26),transparent 70%)}
+.tg-card .dl-k{color:#7cd0ff}
+.tg-card h2 em{background:linear-gradient(90deg,#7cd0ff,#2aabee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tg-card .dl-icon{background:conic-gradient(from 0deg,#0b2a44,#2aabee,#0b2a44,#7c3aed,#0b2a44);box-shadow:0 0 44px rgba(42,171,238,.5),inset 0 0 0 2px rgba(124,208,255,.45);animation:tgPulse 3.2s ease-in-out infinite}
+@keyframes tgPulse{0%,100%{box-shadow:0 0 44px rgba(42,171,238,.5),inset 0 0 0 2px rgba(124,208,255,.45)}50%{box-shadow:0 0 80px rgba(42,171,238,.8),inset 0 0 0 2px rgba(124,208,255,.8)}}
+.tg-link{position:relative;margin:0 auto 1.8rem;max-width:34rem;background:rgba(6,6,10,.88);border:1px solid rgba(42,171,238,.45);border-radius:.9rem;padding:1rem 1.3rem;font-family:ui-monospace,Menlo,monospace;font-size:clamp(.72rem,1.8vw,.9rem);color:#7cd0ff;word-break:break-all;line-height:1.7;user-select:all;cursor:text;box-shadow:inset 0 0 30px rgba(42,171,238,.09)}
+.tg-card .btn-solid{background:linear-gradient(135deg,#2aabee,#7c3aed);box-shadow:0 12px 30px -8px rgba(42,171,238,.6)}
+.tg-card .btn-solid:hover{background:linear-gradient(135deg,#3fb8f2,#8b5cf6)}
+.tg-tagline{position:relative;display:inline-flex;align-items:center;gap:.5rem;font-size:.66rem;letter-spacing:.24em;color:#7cd0ff;border:1px solid rgba(42,171,238,.4);border-radius:999px;padding:.4rem 1rem;margin-bottom:1.4rem;background:rgba(42,171,238,.08)}
+.tg-tagline::before{content:"";width:.4rem;height:.4rem;border-radius:50%;background:#7cd0ff;box-shadow:0 0 10px var(--tg)}
+@media (prefers-reduced-motion:reduce){.tg-card .dl-icon{animation:none}}
+
 </style>
 </head>
 <body>
@@ -346,6 +369,11 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
 <div id="loader"><div class="lg"><b>WX</b> HUB</div><div class="bar"><i id="loader-fill"></i></div></div>
 
 <div class="top-notices">
+  <a class="dc-notice tg-notice" href="https://t.me/wxhub_nb" target="_blank" rel="noopener">
+    <i class="tg-dot"></i>
+    <span><b>NEW</b> · <em>WX HUB 官方 TG 频道已上线 @wxhub_nb</em></span>
+    <span class="tg-go">点击加入</span>
+  </a>
   <a class="dc-notice" href="https://discord.gg/NUNr7krPKx" target="_blank" rel="noopener">
     <i class="dc-dot"></i>
     <span><b>NEW</b> · <em>WX HUB 官方 DC 频道已上线</em></span>
@@ -374,7 +402,7 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
       <div class="p-index">PANEL <b>01</b> / 05 — MANIFESTO</div>
       <div class="p-content">
         <span class="p-tag">宣言</span>
-        <h2 class="p-title">免费<br><span class="grad">不是噯头</span></h2>
+        <h2 class="p-title">免费<br><span class="grad">不是噱头</span></h2>
         <p class="p-desc">移除一切付费墙：无卡密、无内购、无广告。<b>复制链接即可使用全部功能</b>，后续更新永久免费。唯一的规矩——禁止二改与倒卖。</p>
       </div>
     </article>
@@ -480,7 +508,8 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
           <div class="fn"><div class="n">2<em>h</em></div><div class="l">平均修复</div></div>
         </div>
         <div class="btn-row">
-          <a class="btn btn-solid" href="https://discord.gg/NUNr7krPKx" target="_blank" rel="noopener">加入 DC 官方频道</a>
+          <a class="btn btn-solid" href="https://t.me/wxhub_nb" target="_blank" rel="noopener">加入 TG 官方频道</a>
+          <a class="btn btn-ghost" href="https://discord.gg/NUNr7krPKx" target="_blank" rel="noopener">加入 DC 官方频道</a>
           <a class="btn btn-ghost" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=cQzlxE4RWwLqF68hA51A2WyRSBaCq0D1" target="_blank" rel="noopener">加入 QQ 群 959952398</a>
         </div>
       </div>
@@ -513,6 +542,22 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
   <p class="exec-tip">粘贴到你的 ROBLOX 执行器中运行<br>永久免费 · 通用脚本 + 80+ 个专属服务器 + 内置脚本库</p>
 </section>
 
+<section class="dl-sec tg-sec" aria-label="官方 Telegram 频道">
+  <div class="dl-card tg-card">
+    <div class="dl-glow"></div>
+    <div class="dl-icon">TG</div>
+    <div class="dl-k">OFFICIAL TELEGRAM</div>
+    <h2>官方 <em>TG 频道</em> 已上线</h2>
+    <p class="dl-desc">最新版本公告 · 脚本失效第一时间通知 · 新服务器首发内测 · 客服在线答疑<br><b>官方 TG 频道 @wxhub_nb</b>，点击下方按钮直接进频道</p>
+    <div class="tg-link" id="tg-link">https://t.me/wxhub_nb</div>
+    <div class="btn-row">
+      <a class="btn btn-solid" href="https://t.me/wxhub_nb" target="_blank" rel="noopener">✦ 加入 TG 官方频道</a>
+      <button class="btn btn-ghost" id="btn-copy-tg" type="button">⧉ 复制频道链接</button>
+    </div>
+    <p class="dl-tip"><b>TG 官方频道 @wxhub_nb</b> · DC discord.gg/NUNr7krPKx · QQ 群 959952398 · 客服 1969727442<br>公告、更新、答疑同步进行，认准官方频道链接</p>
+  </div>
+</section>
+
 <section class="dl-sec dc-sec" aria-label="官方 Discord 频道">
   <div class="dl-card dc-card">
     <div class="dl-glow"></div>
@@ -525,7 +570,7 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
       <a class="btn btn-solid" href="https://discord.gg/NUNr7krPKx" target="_blank" rel="noopener">✦ 加入 DC 官方频道</a>
       <button class="btn btn-ghost" id="btn-copy-dc" type="button">⧉ 复制频道链接</button>
     </div>
-    <p class="dl-tip"><b>DC 官方频道</b> · QQ 群 959952398 · 客服 1969727442<br>公告、更新、答疑同步进行，认准官方频道链接</p>
+    <p class="dl-tip"><b>DC 官方频道</b> · TG @wxhub_nb · QQ 群 959952398 · 客服 1969727442<br>公告、更新、答疑同步进行，认准官方频道链接</p>
   </div>
 </section>
 
@@ -544,7 +589,7 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
     </div>
     <div class="btn-row">
       <a class="btn btn-solid" href="https://upload.app/download/wx-hub/com.lmwd.nt1/b56398ff6c47d6b778d041476aaf899091137d0bdcd4fdf7d50aa32b11931437/downloading" target="_blank" rel="noopener">↓ 立即下载官方软件</a>
-      <a class="btn btn-ghost" href="https://discord.gg/NUNr7krPKx" target="_blank" rel="noopener">加入 DC 官方频道</a>
+      <a class="btn btn-ghost" href="https://t.me/wxhub_nb" target="_blank" rel="noopener">加入 TG 官方频道</a>
     </div>
     <div class="vpn-hint" style="justify-content:center">开启 VPN 下载速度更快</div>
     <p class="dl-tip">点击按钮将<b>自动跳转官方下载页</b>开始下载<br>若浏览器拦截弹窗，请复制链接到浏览器地址栏打开</p>
@@ -567,13 +612,14 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
 </section>
 
 <section class="faq-wrap" aria-label="常见问答">
+  <details><summary>WX HUB 官方 TG 频道是多少？</summary><div class="a">官方 TG 频道：<b>@wxhub_nb</b>（<b>https://t.me/wxhub_nb</b>）。版本公告、脚本失效通知、新服务器首发内测、客服答疑都在频道里第一时间发布。</div></details>
   <details><summary>WX HUB 官方 Discord 频道是多少？</summary><div class="a">官方 DC 频道：<b>https://discord.gg/NUNr7krPKx</b>。版本公告、脚本失效通知、新服务器首发内测、客服答疑都在频道里第一时间发布。</div></details>
   <details><summary>WX HUB 真的完全免费吗？</summary><div class="a">是。无卡密、无付费墙、无内购，复制执行链接即可使用全部功能。唯一要求：<b>禁止二改 / 倒卖</b>。</div></details>
   <details><summary>只有 80+ 个服务器能用吗？</summary><div class="a">不是。除专属适配外，<b>通用脚本模式</b>任何游戏都能注入：飞天、穿墙、透视、加速等全游戏通用。主脚本还内置脚本库，执行后直接挑选加载其他脚本。</div></details>
   <details><summary>怎么使用？</summary><div class="a">在面板 06 一键复制执行链接，粘贴到你的 ROBLOX 执行器运行即可。也可以下载官方软件，内置脚本大全一键复制任意脚本链接。</div></details>
   <details><summary>官方软件在哪下载？</summary><div class="a">页面中「下载 WX HUB 官方软件」区块点击<b>立即下载</b>即可跳转官方下载页，或面板 06 的「下载官方软件」按钮。软件内置脚本大全，一键复制任意脚本执行链接。</div></details>
-  <details><summary>游戏更新后脚本失效怎么办？</summary><div class="a">游戏大更后可能短暂失效，我们承诺<b>平均 2 小时内热修复</b>，DC 官方频道与 QQ 群 959952398 第一时间发公告。</div></details>
-  <details><summary>不会注入 / 报错怎么办？</summary><div class="a">进群或 DC 官方频道看置顶注入教程，或加客服 QQ 1969727442 一对一包教包会。</div></details>
+  <details><summary>游戏更新后脚本失效怎么办？</summary><div class="a">游戏大更后可能短暂失效，我们承诺<b>平均 2 小时内热修复</b>，TG 官方频道 @wxhub_nb、DC 官方频道与 QQ 群 959952398 第一时间发公告。</div></details>
+  <details><summary>不会注入 / 报错怎么办？</summary><div class="a">进 TG / DC 官方频道看置顶注入教程，或加客服 QQ 1969727442 一对一包教包会。</div></details>
   <details><summary>想要定制专属功能？</summary><div class="a">找<b>马桶塞定制脚本</b>：特定服务器专属适配、私人订制 UI、自定义功能菜单。加 QQ 1969727442，备注"定制"即可咨询。</div></details>
 </section>
 
@@ -581,7 +627,7 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
   <div class="sec-kicker">CHANGELOG</div>
   <h2>更新日志</h2>
   <div class="tl">
-    <div class="tl-item"><div class="t">2027-01-02 · 最新</div><h3>DC 官方频道上线</h3><p>WX HUB 官方 Discord 频道正式开通：https://discord.gg/NUNr7krPKx —— 版本公告、失效通知、首发内测、客服答疑全部同步。</p></div>
+    <div class="tl-item"><div class="t">2027-01-02 · 最新</div><h3>官方 TG 频道上线</h3><p>WX HUB 官方 Telegram 频道正式开通：@wxhub_nb（https://t.me/wxhub_nb）；官方 Discord 频道同步运营：https://discord.gg/NUNr7krPKx —— 版本公告、失效通知、首发内测、客服答疑全部同步。</p></div>
     <div class="tl-item"><div class="t">2026-12-12 · v1.2.0</div><h3>全面免费化发布</h3><p>彻底移除付费墙，执行链接永久公开；新增服务器「艾莉」，支持总数达 80+ 个。</p></div>
     <div class="tl-item"><div class="t">2026-12-05 · v1.1.0</div><h3>内置脚本库上线</h3><p>执行主脚本后可直接挑选加载其他脚本；软件版同步内置脚本大全。</p></div>
     <div class="tl-item"><div class="t">2026-11-22 · v1.0.5</div><h3>通用脚本模式</h3><p>飞天、穿墙、透视、加速等常用功能全游戏通用。</p></div>
@@ -592,7 +638,7 @@ body.stacked .hero .kicker,body.reduced .hero .kicker,body.stacked .hero .sub,bo
 
 <footer>
   <span>© 2026 <b>WX</b> HUB · 永久免费 · 不开源</span>
-  <span>DC discord.gg/NUNr7krPKx · QQ 群 959952398 · 客服 1969727442</span>
+  <span>TG t.me/wxhub_nb · DC discord.gg/NUNr7krPKx · QQ 群 959952398 · 客服 1969727442</span>
 </footer>
 
 <div id="mp" title="点击播放/暂停">
@@ -739,6 +785,7 @@ function onHUpdate(self) {
 }
 
 const EXEC = 'loadstring(game:HttpGet("https://pastefy.app/5CJTgyKM/raw"))()';
+const TG = 'https://t.me/wxhub_nb';
 const DC = 'https://discord.gg/NUNr7krPKx';
 const toast = document.getElementById("toast");
 
@@ -763,6 +810,7 @@ function copyText(text, msg, burst) {
 
 document.getElementById("btn-copy-xl").addEventListener("click", () => copyText(EXEC, "✓ 执行链接已复制", true));
 document.getElementById("btn-copy").addEventListener("click", () => copyText(EXEC, "✓ 执行链接已复制", true));
+document.getElementById("btn-copy-tg").addEventListener("click", () => copyText(TG, "✓ TG 频道链接已复制", false));
 document.getElementById("btn-copy-dc").addEventListener("click", () => copyText(DC, "✓ DC 频道链接已复制", false));
 
 const MP_ID = "3439418045";
